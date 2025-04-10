@@ -1,0 +1,5 @@
+.venv
+venv
+.env
+reqiorements.txt
+sqlite.db
