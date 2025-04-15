@@ -8,7 +8,7 @@ from sqlalchemy.sql import func
 from sqlalchemy import JSON
 
 ####################################################
-Base = declarative_base()
+# Base = declarative_base()
 ##################### vehicle #########################
 class Vehicle(Base):
     __tablename__ = "vehicles"
@@ -191,11 +191,11 @@ class Department(Base):
     description = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
 ######################## designation #######################
 
 
 class Designation(Base):
+
     __tablename__ = "designations"
 
     id = Column(Integer, primary_key=True, index=True)

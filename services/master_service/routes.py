@@ -5,21 +5,7 @@ from . import schemas, crud
 from typing import List
 from db.database import *
 
-
-router = APIRouter(tags=["Master Services"])
-# ✅ This is what your main.py is trying to import
-include_routers = router
-# Example route
-# @router.get("/hello")
-# def say_hello():
-#     return {"message": "Hello World"}
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+router = APIRouter(tags=["Master"])
 
 ##################### vehicle #########################
 
