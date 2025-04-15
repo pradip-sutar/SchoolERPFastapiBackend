@@ -4,6 +4,7 @@ from services.master_service import models as master_models
 from services.institute_service import models as institute_models
 from services.institute_service.routes import router as institute_router
 from services.master_service.routes import router as master_router
+from services.transport_service.routes import router as transport_router
 from db.database import Base, engine
 
 
@@ -15,3 +16,4 @@ Base.metadata.create_all(bind=engine)
 # ✅ Include routers
 app.include_router(master_router, prefix="/api/v1/master", tags=["Master"])
 app.include_router(institute_router, prefix="/api/v2/institute", tags=["Institute"])
+app.include_router(transport_router, prefix="/api/v2/transport", tags=["Transport"])

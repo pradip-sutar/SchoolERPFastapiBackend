@@ -1,14 +1,11 @@
 from sqlalchemy import Column, Integer, String, DateTime,Enum as SQLAlchemyEnum ,Text,Date,ForeignKey ,Time,Boolean
 from datetime import datetime
 from db.database import Base
-from enum import Enum
 from .enums import StreamEnum
-from sqlalchemy.orm import relationship,declarative_base
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from sqlalchemy import JSON
 
-####################################################
-# Base = declarative_base()
 ##################### vehicle #########################
 class Vehicle(Base):
     __tablename__ = "vehicles"
