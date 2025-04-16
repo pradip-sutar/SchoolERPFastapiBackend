@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.database import get_db
 from . import crud, schemas
+from . import models
+from sqlalchemy.orm import joinedload
 
 router = APIRouter(tags=["Students"])
 
@@ -28,3 +30,50 @@ def update(student_id: int, student: schemas.StudentCreate, db: Session = Depend
 def delete(student_id: int, db: Session = Depends(get_db)):
     crud.delete_student(db, student_id)
     return {"detail": "Student deleted"}
+
+######################## Scholarship  #######################
+
+
+# @router.post("/scholarship/", response_model=schemas.ScholarshipOut)
+# def create_scholarship(data: schemas.ScholarshipCreate, db: Session = Depends(get_db)):
+#     return crud.create_scholarship(db, data)
+
+@router.post("/scholarship/", response_model=schemas.ScholarshipOut)
+def create_scholarship(data: schemas.ScholarshipCreate, db: Session = Depends(get_db)):
+    # Check if student exists
+    student = db.query(models.Student).filter(models.Student.admission_no == data.admission_no).first()
+    if not student:
+        raise HTTPException(status_code=400, detail="Enter valid admission_no. Student does not exist.")
+
+    return crud.create_scholarship(db, data)
+
+
+
+@router.get("/scholarship/", response_model=list[schemas.ScholarshipOut])
+def read_scholarships(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    return crud.get_scholarships(db, skip, limit)
+
+
+
+@router.get("/scholarship/{scholarship_id}", response_model=schemas.ScholarshipOut)
+def read_scholarship(scholarship_id: int, db: Session = Depends(get_db)):
+    result = crud.get_scholarship(db, scholarship_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Scholarship not found")
+    return result
+
+
+@router.put("/scholarship/{scholarship_id}", response_model=schemas.ScholarshipOut)
+def update_scholarship(scholarship_id: int, data: schemas.ScholarshipUpdate, db: Session = Depends(get_db)):
+    updated = crud.update_scholarship(db, scholarship_id, data)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Scholarship not found")
+    return updated
+
+
+@router.delete("/scholarship/{scholarship_id}")
+def delete_scholarship(scholarship_id: int, db: Session = Depends(get_db)):
+    deleted = crud.delete_scholarship(db, scholarship_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Scholarship not found")
+    return {"detail": "Scholarship deleted"}

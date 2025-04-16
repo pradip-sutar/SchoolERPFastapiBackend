@@ -68,3 +68,32 @@ class Student(StudentBase):
 
     class Config:
         from_attributes = True
+
+##################### Scholarship  #######################
+
+
+class ScholarshipBase(BaseModel):
+    admission_no: int
+    scholarship_name: Optional[str]
+    status: Optional[str]
+    award: Optional[str]
+    amount: Optional[int]
+    received_date: Optional[date]
+    eligibility: Optional[str]
+    approval: Optional[str]
+    category: Optional[str]
+
+
+class ScholarshipCreate(ScholarshipBase):
+    pass
+
+
+class ScholarshipUpdate(ScholarshipBase):
+    pass
+
+
+class ScholarshipOut(ScholarshipBase):
+    id: int
+
+    class Config:
+        from_attributes = True

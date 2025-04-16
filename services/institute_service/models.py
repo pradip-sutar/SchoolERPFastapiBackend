@@ -10,7 +10,7 @@ class InstituteStaff(Base):
     name = Column(String, nullable=False)
     designation_id = Column(Integer, ForeignKey("designations.id"))
 
-    designation = relationship("Designation")
+    designation = relationship("Designation",backref="institute_staff")
 
 ############################# institute_profile ###############################
 
@@ -51,7 +51,7 @@ class CommitteeMember(Base):
     role = Column(String, nullable=False)
     committee_id = Column(Integer, ForeignKey("committees.id", ondelete="CASCADE"))
 
-    committee = relationship("Committee")
+    committee = relationship("Committee",backref="committee_members")
 
 ############################## principal ###############################
 
@@ -77,4 +77,4 @@ class Subject(Base):
     code = Column(String, unique=True, nullable=False)
     credits = Column(Integer, default=3)
     department_id = Column(Integer, ForeignKey("departments.id"))
-    department = relationship("Department")
+    department = relationship("Department",backref="subjects")

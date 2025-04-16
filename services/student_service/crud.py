@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from . import models, schemas
+from sqlalchemy.orm import joinedload
+
 
 def create_student(db: Session, student: schemas.StudentCreate):
     db_student = models.Student(**student.dict())
@@ -29,3 +31,47 @@ def delete_student(db: Session, student_id: int):
         db.delete(db_student)
         db.commit()
     return db_student
+
+##################### Scholarship  #######################
+
+
+# Create
+def create_scholarship(db: Session, data: schemas.ScholarshipCreate):
+    scholarship = models.Scholarship(**data.dict())
+    db.add(scholarship)
+    db.commit()
+    db.refresh(scholarship)
+    db.refresh(scholarship.students)
+    return scholarship
+
+
+#Read All
+def get_scholarships(db: Session, skip: int = 0, limit: int = 10):
+    return db.query(models.Scholarship).offset(skip).limit(limit).all()
+
+
+# Read One
+def get_scholarship(db: Session, scholarship_id: int):
+    return db.query(models.Scholarship).filter(models.Scholarship.id == scholarship_id).first()
+
+
+# Update
+def update_scholarship(db: Session, scholarship_id: int, data: schemas.ScholarshipUpdate):
+    scholarship = get_scholarship(db, scholarship_id)
+    if not scholarship:
+        return None
+    for key, value in data.dict(exclude_unset=True).items():
+        setattr(scholarship, key, value)
+    db.commit()
+    db.refresh(scholarship)
+    return scholarship
+
+
+# Delete
+def delete_scholarship(db: Session, scholarship_id: int):
+    scholarship = get_scholarship(db, scholarship_id)
+    if not scholarship:
+        return None
+    db.delete(scholarship)
+    db.commit()
+    return scholarship

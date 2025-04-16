@@ -81,3 +81,23 @@ class Student(Base):
     courses = relationship("Course",back_populates="students")
     class_table = relationship("ClassTable",back_populates="students")
     sections = relationship("Section",back_populates="students")
+    scholarships = relationship("Scholarship", back_populates="students")
+
+###################### scholarships  #######################
+
+
+class Scholarship(Base):
+    __tablename__ = "scholarships"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admission_no = Column(Integer, ForeignKey("students.admission_no"), nullable=False)
+    scholarship_name = Column(String)
+    status = Column(String)
+    award = Column(String)
+    amount = Column(Integer)
+    received_date = Column(Date)
+    eligibility = Column(String)
+    approval = Column(String)
+    category = Column(String)
+
+    students = relationship("Student", back_populates="scholarships")

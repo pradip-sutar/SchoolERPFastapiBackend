@@ -81,7 +81,7 @@ class HolidayCalendar(Base):
     id = Column(Integer, primary_key=True, index=True)
     holiday_name = Column(String, nullable=False)
     holiday_type = Column(String, nullable=False)
-    holidays = relationship("HolidayDate", back_populates="holiday")
+    holiday_date = relationship("HolidayDate", back_populates="holiday")
 
 class HolidayDate(Base):
     __tablename__ = "holiday_date"
@@ -89,7 +89,7 @@ class HolidayDate(Base):
     id = Column(Integer, primary_key=True, index=True)
     holiday_id = Column(Integer, ForeignKey('holiday_calendar.id'), nullable=False)
     date = Column(Date, nullable=False)
-    holiday = relationship("HolidayCalendar", back_populates="holidays")
+    holiday = relationship("HolidayCalendar", back_populates="holiday_date")
 
 class Event(Base):
     __tablename__ = "events"
@@ -136,6 +136,8 @@ class ArchivedData(Base):
     reason = Column(String, nullable=True)
     status = Column(String, default="archived")  # archived, restored, etc.
 
+    academic_years = relationship("AcademicYear", back_populates="archived_data")
+
 ################## Academic Year ######################
 
 
@@ -150,7 +152,7 @@ class AcademicYear(Base):
     is_active = Column(Boolean, default=False)
     is_archived = Column(Boolean, default=False)
 
-    archived_data = relationship("ArchivedData", backref="academic_years")
+    archived_data = relationship("ArchivedData", back_populates="academic_years")
     
     students = relationship("Student",back_populates="academic_years")
 
@@ -165,8 +167,8 @@ class ClassTable(Base):
     class_name = Column(String, nullable=False)
     description = Column(String, nullable=True)
 
-    course = relationship("Course", backref="classes")  # assuming Course model exists
-    year = relationship("AcademicYear", backref="classes")
+    course = relationship("Course", backref="class_table")  # assuming Course model exists
+    year = relationship("AcademicYear", backref="class_table")
     sections = relationship("Section",back_populates="class_table")
     students = relationship("Student",back_populates="class_table")
 
@@ -225,5 +227,5 @@ class Syllabus(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    academic_year = relationship("AcademicYear", backref="sections")
-    course = relationship("Course", backref="sections")
+    academic_year = relationship("AcademicYear", backref="syllabus")
+    course = relationship("Course", backref="syllabus")
