@@ -82,6 +82,7 @@ class Student(Base):
     class_table = relationship("ClassTable",back_populates="students")
     sections = relationship("Section",back_populates="students")
     scholarships = relationship("Scholarship", back_populates="students")
+    parent = relationship("Parent", back_populates="students", uselist=False)
 
 ###################### scholarships  #######################
 
@@ -101,3 +102,27 @@ class Scholarship(Base):
     category = Column(String)
 
     students = relationship("Student", back_populates="scholarships")
+
+###################### parents  #######################
+
+
+class Parent(Base):
+    __tablename__ = "parents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admission_no = Column(Integer, ForeignKey("students.admission_no"), nullable=False)
+    
+    mother_name = Column(String)
+    mother_qualification = Column(String)
+    mother_occupation = Column(String)
+    mother_aadhar_no = Column(String)
+    
+    father_name = Column(String)
+    father_qualifications = Column(String)
+    father_occupation = Column(String)
+    father_aadhar_no = Column(String)
+    
+    contact_no = Column(String)
+
+    students = relationship("Student", back_populates="parent")
+

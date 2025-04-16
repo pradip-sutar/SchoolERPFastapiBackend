@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
 from . import models, schemas
 from sqlalchemy.orm import joinedload
+from fastapi import HTTPException, status
+
 
 
 def create_student(db: Session, student: schemas.StudentCreate):
@@ -75,3 +77,51 @@ def delete_scholarship(db: Session, scholarship_id: int):
     db.delete(scholarship)
     db.commit()
     return scholarship
+
+################## Parent  #######################
+
+
+def create_parent(db: Session, parent: schemas.ParentCreate):
+    student = db.query(models.Student).filter(models.Student.admission_no == parent.admission_no).first()
+    if not student:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student with given admission_no not found")
+
+    db_parent = models.Parent(**parent.dict())
+    db.add(db_parent)
+    db.commit()
+    db.refresh(db_parent)
+    return db_parent
+
+
+def get_all_parents(db: Session):
+    return db.query(models.Parent).all()
+
+
+def get_parent_by_id(db: Session, parent_id: int):
+    parent = db.query(models.Parent).filter(models.Parent.id == parent_id).first()
+    if not parent:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent not found")
+    return parent
+
+
+def update_parent(db: Session, parent_id: int, update_data: schemas.ParentUpdate):
+    db_parent = db.query(models.Parent).filter(models.Parent.id == parent_id).first()
+    if not db_parent:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent not found")
+    
+    for key, value in update_data.dict(exclude_unset=True).items():
+        setattr(db_parent, key, value)
+
+    db.commit()
+    db.refresh(db_parent)
+    return db_parent
+
+
+def delete_parent(db: Session, parent_id: int):
+    db_parent = db.query(models.Parent).filter(models.Parent.id == parent_id).first()
+    if not db_parent:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent not found")
+    
+    db.delete(db_parent)
+    db.commit()
+    return {"detail": "Parent deleted successfully"}

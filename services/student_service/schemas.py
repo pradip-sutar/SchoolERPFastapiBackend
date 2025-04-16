@@ -97,3 +97,42 @@ class ScholarshipOut(ScholarshipBase):
 
     class Config:
         from_attributes = True
+
+################# Parent  #######################
+
+
+
+class ParentBase(BaseModel):
+    admission_no: int
+    mother_name: Optional[str] = None
+    mother_qualification: Optional[str] = None
+    mother_occupation: Optional[str] = None
+    mother_aadhar_no: Optional[str] = None
+    father_name: Optional[str] = None
+    father_qualifications: Optional[str] = None
+    father_occupation: Optional[str] = None
+    father_aadhar_no: Optional[str] = None
+    contact_no: Optional[str] = None
+
+
+class ParentCreate(ParentBase):
+    pass
+
+
+class ParentUpdate(BaseModel):
+    mother_name: Optional[str] = None
+    mother_qualification: Optional[str] = None
+    mother_occupation: Optional[str] = None
+    mother_aadhar_no: Optional[str] = None
+    father_name: Optional[str] = None
+    father_qualifications: Optional[str] = None
+    father_occupation: Optional[str] = None
+    father_aadhar_no: Optional[str] = None
+    contact_no: Optional[str] = None
+
+
+class ParentOut(ParentBase):
+    id: int
+
+    class Config:
+        from_attributes = True

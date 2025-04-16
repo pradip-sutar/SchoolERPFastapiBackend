@@ -4,6 +4,7 @@ from db.database import get_db
 from . import crud, schemas
 from . import models
 from sqlalchemy.orm import joinedload
+from typing import List
 
 router = APIRouter(tags=["Students"])
 
@@ -77,3 +78,31 @@ def delete_scholarship(scholarship_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="Scholarship not found")
     return {"detail": "Scholarship deleted"}
+
+######################### Parent  #######################
+
+
+
+@router.post("/", response_model=schemas.ParentOut)
+def create_parent_route(parent: schemas.ParentCreate, db: Session = Depends(get_db)):
+    return crud.create_parent(db, parent)
+
+
+@router.get("/", response_model=List[schemas.ParentOut])
+def get_all_parents_route(db: Session = Depends(get_db)):
+    return crud.get_all_parents(db)
+
+
+@router.get("/{parent_id}", response_model=schemas.ParentOut)
+def get_parent_by_id_route(parent_id: int, db: Session = Depends(get_db)):
+    return crud.get_parent_by_id(db, parent_id)
+
+
+@router.put("/{parent_id}", response_model=schemas.ParentOut)
+def update_parent_route(parent_id: int, update_data: schemas.ParentUpdate, db: Session = Depends(get_db)):
+    return crud.update_parent(db, parent_id, update_data)
+
+
+@router.delete("/{parent_id}")
+def delete_parent_route(parent_id: int, db: Session = Depends(get_db)):
+    return crud.delete_parent(db, parent_id)
