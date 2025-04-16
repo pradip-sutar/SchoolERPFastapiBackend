@@ -6,6 +6,7 @@ from services.institute_service.routes import router as institute_router
 from services.master_service.routes import router as master_router
 from services.transport_service.routes import router as transport_router
 from services.purchase_service.routes import router as purchase_router
+from services.student_service.routes import router as students_router
 from db.database import Base, engine
 
 
@@ -18,4 +19,5 @@ Base.metadata.create_all(bind=engine)
 app.include_router(master_router, prefix="/api/v1/master", tags=["Master"])
 app.include_router(institute_router, prefix="/api/v2/institute", tags=["Institute"])
 app.include_router(transport_router, prefix="/api/v2/transport", tags=["Transport"])
-app.include_router(purchase_router, prefix="/api/v2/purchase", tags=["purchase"])
+app.include_router(purchase_router, prefix="/api/v2/purchase", tags=["Purchase"])
+app.include_router(students_router, prefix="/api/v2/students", tags=["Students"])

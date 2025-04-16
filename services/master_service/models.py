@@ -25,6 +25,9 @@ class Course(Base):
     stream = Column(SQLAlchemyEnum(StreamEnum), nullable=False)
     total_strength = Column(Integer, nullable=False)
     duration_years = Column(Integer, nullable=False)
+
+    students = relationship("Student",back_populates="courses")
+
     
 ######################### Institute Profile Management #########################
 
@@ -148,6 +151,8 @@ class AcademicYear(Base):
     is_archived = Column(Boolean, default=False)
 
     archived_data = relationship("ArchivedData", backref="academic_years")
+    
+    students = relationship("Student",back_populates="academic_years")
 
 #################### class #################
 
@@ -162,6 +167,8 @@ class ClassTable(Base):
 
     course = relationship("Course", backref="classes")  # assuming Course model exists
     year = relationship("AcademicYear", backref="classes")
+    sections = relationship("Section",back_populates="class_table")
+    students = relationship("Student",back_populates="class_table")
 
     ####################### Section #######################
 
@@ -174,7 +181,8 @@ class Section(Base):
     name = Column(String, nullable=False)
     strength = Column(Integer, default=0)
 
-    class_table = relationship("ClassTable", backref="sections")
+    class_table = relationship("ClassTable", back_populates="sections")
+    students = relationship("Student",back_populates="sections")
 
 ########################### department #######################
 
