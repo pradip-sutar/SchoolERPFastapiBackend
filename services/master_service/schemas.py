@@ -32,15 +32,44 @@ class CourseCreate(CourseBase):
 
 class CourseUpdate(CourseBase):
     pass
-
-class CourseInDBBase(CourseBase):
+class CourseOut(CourseBase):
     id: int
+    class Config:
+        orm_mode = True
+
+# class CourseInDBBase(CourseBase): #  its working for only course
+#     id: int
+
+#     class Config:
+#         from_attributes = True
+
+# class Course(CourseInDBBase):
+#     pass
+
+########################### stream #########################
+
+class StreamBase(BaseModel):
+    course_id: int
+    stream_name: str
+    total_year: Optional[int] = None
+    strength: Optional[int] = None
+    description: Optional[str] = None
+
+class StreamCreate(StreamBase):
+    pass
+
+class StreamUpdate(BaseModel):
+    stream_name: Optional[str]
+    total_year: Optional[int]
+    strength: Optional[int]
+    description: Optional[str]
+
+class StreamOut(StreamBase):
+    id: int
+    course: CourseOut  # nested response
 
     class Config:
-        from_attributes = True
-
-class Course(CourseInDBBase):
-    pass
+        orm_mode = True
 
 ######################### Institute Profile Management #########################
  

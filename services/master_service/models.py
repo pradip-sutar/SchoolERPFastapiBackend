@@ -27,6 +27,21 @@ class Course(Base):
     duration_years = Column(Integer, nullable=False)
 
     students = relationship("Student",back_populates="courses")
+    streams = relationship("Stream", back_populates="course")
+
+########################### stream #########################
+
+class Stream(Base):
+    __tablename__ = "streams"
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
+    stream_name = Column(String, nullable=False)
+    total_year = Column(Integer)
+    strength = Column(Integer)
+    description = Column(Text)
+
+    course = relationship("Course", back_populates="streams")
 
     
 ######################### Institute Profile Management #########################

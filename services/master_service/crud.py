@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from services.master_service import models , schemas
 from services.master_service.models import *
 from services.master_service.schemas import *
+from fastapi import HTTPException
 
 
 
@@ -69,6 +70,46 @@ def delete_course(db: Session, course_id: int):
         db.delete(db_course)
         db.commit()
     return db_course
+
+########################### stream #########################
+
+def create_stream(db: Session, stream: schemas.StreamCreate):
+    course = get_course(db, stream.course_id)
+    if not course:
+        raise HTTPException(status_code=400, detail="Course not found")
+
+    db_stream = models.Stream(**stream.dict())
+    db.add(db_stream)
+    db.commit()
+    db.refresh(db_stream)
+    return db_stream
+
+def get_all_streams(db: Session):
+    return db.query(models.Stream).all()
+
+def get_stream(db: Session, stream_id: int):
+    return db.query(models.Stream).filter(models.Stream.id == stream_id).first()
+
+def update_stream(db: Session, stream_id: int, stream: schemas.StreamUpdate):
+    db_stream = get_stream(db, stream_id)
+    if not db_stream:
+        raise HTTPException(status_code=404, detail="Stream not found")
+
+    for key, value in stream.dict(exclude_unset=True).items():
+        setattr(db_stream, key, value)
+
+    db.commit()
+    db.refresh(db_stream)
+    return db_stream
+
+def delete_stream(db: Session, stream_id: int):
+    db_stream = get_stream(db, stream_id)
+    if not db_stream:
+        raise HTTPException(status_code=404, detail="Stream not found")
+
+    db.delete(db_stream)
+    db.commit()
+    return {"msg": "Stream deleted"}
 
 ######################### Institute Profile Management #########################
 

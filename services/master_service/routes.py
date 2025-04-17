@@ -40,35 +40,61 @@ def delete_vehicle(vehicle_id: int, db: Session = Depends(get_db)):
 
 ##################### Courses #########################
 
-@router.post("/courses/", response_model=schemas.Course)
+@router.post("/courses/", response_model=schemas.CourseOut)  # Course == CourseOut
 def create_course(course: schemas.CourseCreate, db: Session = Depends(get_db)):
     return crud.create_course(db=db, course=course)
 
-@router.get("/courses/{course_id}", response_model=schemas.Course)
+@router.get("/courses/{course_id}", response_model=schemas.CourseOut)
 def read_course(course_id: int, db: Session = Depends(get_db)):
     db_course = crud.get_course(db, course_id=course_id)
     if db_course is None:
         raise HTTPException(status_code=404, detail="Course not found")
     return db_course
 
-@router.get("/courses/", response_model=List[schemas.Course])
+@router.get("/courses/", response_model=List[schemas.CourseOut])
 def read_courses(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     courses = crud.get_courses(db, skip=skip, limit=limit)
     return courses
 
-@router.put("/courses/{course_id}", response_model=schemas.Course)
+@router.put("/courses/{course_id}", response_model=schemas.CourseOut)
 def update_course(course_id: int, course: schemas.CourseUpdate, db: Session = Depends(get_db)):
     db_course = crud.update_course(db, course_id=course_id, course=course)
     if db_course is None:
         raise HTTPException(status_code=404, detail="Course not found")
     return db_course
 
-@router.delete("/courses/{course_id}", response_model=schemas.Course)
+@router.delete("/courses/{course_id}", response_model=schemas.CourseOut)
 def delete_course(course_id: int, db: Session = Depends(get_db)):
     db_course = crud.delete_course(db, course_id=course_id)
     if db_course is None:
         raise HTTPException(status_code=404, detail="Course not found")
     return db_course
+
+########################### stream #########################
+
+# ---------- Stream APIs ----------
+@router.post("/stream/", response_model=schemas.StreamOut)
+def create_stream(stream: schemas.StreamCreate, db: Session = Depends(get_db)):
+    return crud.create_stream(db, stream)
+
+@router.get("/stream/", response_model=list[schemas.StreamOut])
+def list_streams(db: Session = Depends(get_db)):
+    return crud.get_all_streams(db)
+
+@router.get("/stream/{stream_id}", response_model=schemas.StreamOut)
+def get_single_stream(stream_id: int, db: Session = Depends(get_db)):
+    db_stream = crud.get_stream(db, stream_id)
+    if not db_stream:
+        raise HTTPException(status_code=404, detail="Stream not found")
+    return db_stream
+
+@router.put("/stream/{stream_id}", response_model=schemas.StreamOut)
+def update_stream(stream_id: int, stream: schemas.StreamUpdate, db: Session = Depends(get_db)):
+    return crud.update_stream(db, stream_id, stream)
+
+@router.delete("/stream/{stream_id}")
+def delete_stream(stream_id: int, db: Session = Depends(get_db)):
+    return crud.delete_stream(db, stream_id)
 
 ######################### Institute Profile Management #########################
 
