@@ -7,6 +7,7 @@ from sqlalchemy.sql import func
 from sqlalchemy import JSON
 
 ##################### vehicle #########################
+
 class Vehicle(Base):
     __tablename__ = "vehicles"
 
@@ -22,12 +23,17 @@ class Course(Base):
     __tablename__ = "courses"
 
     id = Column(Integer, primary_key=True, index=True)
-    stream = Column(SQLAlchemyEnum(StreamEnum), nullable=False)
+    course_name = Column(String, nullable=False)
     total_strength = Column(Integer, nullable=False)
     duration_years = Column(Integer, nullable=False)
 
-    students = relationship("Student",back_populates="courses")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+    # students = relationship("Student",back_populates="courses")
     streams = relationship("Stream", back_populates="course")
+    syllabus = relationship("Syllabus", back_populates="course")
 
 ########################### stream #########################
 
@@ -41,11 +47,29 @@ class Stream(Base):
     strength = Column(Integer)
     description = Column(Text)
 
+    classes = relationship("ClassTable", back_populates="stream", cascade="all, delete")
     course = relationship("Course", back_populates="streams")
+    # students = relationship("Student", back_populates="streams")
+
+#################### class #################
+
+class ClassTable(Base):
+    __tablename__ = "classes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    stream_id = Column(Integer, ForeignKey("streams.id", ondelete="CASCADE"), nullable=False)
+    class_name = Column(String, nullable=False)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    stream = relationship("Stream", back_populates="classes")  # Add this to StreamModel too
+    # students = relationship("Student",back_populates="classes") 
+
+####################### Section #######################
 
     
 ######################### Institute Profile Management #########################
-
 
 class InstituteProfile(Base):
     __tablename__ = "institute_profiles"
@@ -88,23 +112,21 @@ class ClubDetails(Base):
     club_name = Column(String, nullable=False)
     date_of_create = Column(Date, nullable=False)
 
-#################### Holiday & Calende ##########################
+    memberships = relationship("ClubMembership", back_populates="club")
+
+#################### Holiday_Calende ##########################
 
 class HolidayCalendar(Base):
     __tablename__ = "holiday_calendar"
 
     id = Column(Integer, primary_key=True, index=True)
-    holiday_name = Column(String, nullable=False)
-    holiday_type = Column(String, nullable=False)
-    holiday_date = relationship("HolidayDate", back_populates="holiday")
+    holiday_name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
+    created_by = Column(String(100), nullable=True)
 
-class HolidayDate(Base):
-    __tablename__ = "holiday_date"
-
-    id = Column(Integer, primary_key=True, index=True)
-    holiday_id = Column(Integer, ForeignKey('holiday_calendar.id'), nullable=False)
-    date = Column(Date, nullable=False)
-    holiday = relationship("HolidayCalendar", back_populates="holiday_date")
+############################# events #############################
 
 class Event(Base):
     __tablename__ = "events"
@@ -137,72 +159,26 @@ class Exam(Base):
     mode = Column(String, nullable=False)      # e.g. Online, Offline
     total_mark = Column(Integer, nullable=False)
 
-
-################# Archived Academic Year ######################
-
-
-class ArchivedData(Base):
-    __tablename__ = "archived_data"
-
-    id = Column(Integer, primary_key=True, index=True)
-    archived_academic_year = Column(String, nullable=False)  # "2022-2023"
-    archived_year = Column(Integer, nullable=False)          # 2023
-    archived_on = Column(DateTime(timezone=True), server_default=func.now())
-    reason = Column(String, nullable=True)
-    status = Column(String, default="archived")  # archived, restored, etc.
-
-    academic_years = relationship("AcademicYear", back_populates="archived_data")
-
-################## Academic Year ######################
-
+##########################  Academic_year  ###############################
 
 class AcademicYear(Base):
     __tablename__ = "academic_years"
 
     id = Column(Integer, primary_key=True, index=True)
-    archiveddata_id = Column(Integer, ForeignKey("archived_data.id"), nullable=True)
-    academic_year = Column(String, nullable=False, unique=True)
+    academic_year = Column(String, unique=True, nullable=False)
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
-    is_active = Column(Boolean, default=False)
+    is_current = Column(Boolean, default=False)
     is_archived = Column(Boolean, default=False)
+    status = Column(String, default="active")  # active/inactive
+    last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+   
+    # students = relationship("Student",back_populates="academic_years")
+    syllabus = relationship("Syllabus", back_populates="academic_year")
+    # class_table = relationship("ClassTable", back_populates="academic_year")
 
-    archived_data = relationship("ArchivedData", back_populates="academic_years")
-    
-    students = relationship("Student",back_populates="academic_years")
-
-#################### class #################
-
-class ClassTable(Base):
-    __tablename__ = "class_table"
-
-    id = Column(Integer, primary_key=True, index=True)
-    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
-    year_id = Column(Integer, ForeignKey("academic_years.id"), nullable=False)
-    class_name = Column(String, nullable=False)
-    description = Column(String, nullable=True)
-
-    course = relationship("Course", backref="class_table")  # assuming Course model exists
-    year = relationship("AcademicYear", backref="class_table")
-    sections = relationship("Section",back_populates="class_table")
-    students = relationship("Student",back_populates="class_table")
-
-    ####################### Section #######################
-
-    
-class Section(Base):
-    __tablename__ = "sections"
-
-    id = Column(Integer, primary_key=True, index=True)
-    class_id = Column(Integer, ForeignKey("class_table.id"), nullable=False)
-    name = Column(String, nullable=False)
-    strength = Column(Integer, default=0)
-
-    class_table = relationship("ClassTable", back_populates="sections")
-    students = relationship("Student",back_populates="sections")
-
-########################### department #######################
-
+########################  Department  ###############################
 
 class Department(Base):
     __tablename__ = "departments"
@@ -213,8 +189,8 @@ class Department(Base):
     description = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-######################## designation #######################
 
+######################## designation #######################
 
 class Designation(Base):
 
@@ -229,7 +205,6 @@ class Designation(Base):
 
 ############################ sylabus #############################
 
-
 class Syllabus(Base):
     __tablename__ = "syllabus"
 
@@ -242,5 +217,5 @@ class Syllabus(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    academic_year = relationship("AcademicYear", backref="syllabus")
-    course = relationship("Course", backref="syllabus")
+    academic_year = relationship("AcademicYear",back_populates="syllabus")
+    course = relationship("Course", back_populates="syllabus")

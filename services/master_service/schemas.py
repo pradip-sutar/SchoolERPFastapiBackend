@@ -20,10 +20,11 @@ class VehicleOut(VehicleBase):
     date_added: datetime
     class Config:
         from_attributes = True
+
 ##################### Courses #########################
 
 class CourseBase(BaseModel):
-    stream: StreamEnum
+    course_name: str
     total_strength: int
     duration_years: int
 
@@ -32,19 +33,14 @@ class CourseCreate(CourseBase):
 
 class CourseUpdate(CourseBase):
     pass
+
 class CourseOut(CourseBase):
     id: int
+    created_at: datetime
+    updated_at: datetime
+
     class Config:
-        orm_mode = True
-
-# class CourseInDBBase(CourseBase): #  its working for only course
-#     id: int
-
-#     class Config:
-#         from_attributes = True
-
-# class Course(CourseInDBBase):
-#     pass
+        from_attributes = True
 
 ########################### stream #########################
 
@@ -69,7 +65,31 @@ class StreamOut(StreamBase):
     course: CourseOut  # nested response
 
     class Config:
-        orm_mode = True
+        from_attributes = True
+
+#################### class #################
+class ClassBase(BaseModel):
+    stream_id: int
+    class_name: str
+    description: Optional[str] = None
+
+class ClassCreate(ClassBase):
+    pass
+
+class ClassUpdate(BaseModel):
+    class_name: Optional[str]
+    description: Optional[str]
+
+class ClassOut(ClassBase):
+    id: int
+    stream: StreamOut  # Nested stream -> course
+
+    created_at: datetime
+    updated_at: Optional[datetime]
+
+    class Config:
+        from_attributes = True
+####################### Section #######################
 
 ######################### Institute Profile Management #########################
  
@@ -148,34 +168,26 @@ class ClubDetailsInDBBase(ClubDetailsBase):
 class ClubDetails(ClubDetailsInDBBase):
     pass
 
-#################### Holiday & Calende ##########################
+#################### Holiday_Calende ##########################
 
-class HolidayDateBase(BaseModel):
-    date: date
+class HolidayBase(BaseModel):
+    holiday_name: str
+    description: Optional[str]
+    start_date: date
+    end_date: date
+    created_by: Optional[str]
 
-class HolidayDateCreate(HolidayDateBase):
+class HolidayCreate(HolidayBase):
     pass
 
-class HolidayDateInDBBase(HolidayDateBase):
+class HolidayUpdate(HolidayBase):
+    pass
+
+class HolidayOut(HolidayBase):
     id: int
 
     class Config:
         from_attributes = True
-
-class HolidayCalendarBase(BaseModel):
-    holiday_name: str
-    holiday_type: str
-
-class HolidayCalendarCreate(HolidayCalendarBase):
-    holidays: List[HolidayDateCreate]
-
-class HolidayCalendarInDBBase(HolidayCalendarBase):
-    id: int
-    holidays: List[HolidayDateInDBBase]
-
-    class Config:
-        from_attributes = True
-
 ####################  EVENTS   ##########################
 
 
@@ -204,9 +216,7 @@ class EventOut(EventBase):
     class Config:
         from_attributes = True
 
-
 ##########################  EXAM  ###############################
-
 
 class ExamBase(BaseModel):
     exam_name: str
@@ -229,38 +239,16 @@ class ExamOut(ExamBase):
     class Config:
         from_attributes = True
 
-
-################# Archived Academic Year ######################
-
-
-class ArchivedDataBase(BaseModel):
-    archived_academic_year: str
-    archived_year: int
-    reason: Optional[str] = None
-    status: Optional[str] = "archived"
-
-class ArchivedDataCreate(ArchivedDataBase):
-    pass
-
-class ArchivedDataUpdate(ArchivedDataBase):
-    pass
-
-class ArchivedDataOut(ArchivedDataBase):
-    id: int
-    archived_on: datetime
-    class Config:
-        from_attributes = True
-
-########################## Academic Year ######################
+############################# Academic Year #############################
 
 
 class AcademicYearBase(BaseModel):
-    archiveddata_id: Optional[int] = None
     academic_year: str
     start_date: date
     end_date: date
-    is_active: bool = False
-    is_archived: bool = False
+    is_current: Optional[bool] = False
+    is_archived: Optional[bool] = False
+    status: Optional[str] = "active"
 
 class AcademicYearCreate(AcademicYearBase):
     pass
@@ -270,48 +258,12 @@ class AcademicYearUpdate(AcademicYearBase):
 
 class AcademicYearOut(AcademicYearBase):
     id: int
+    last_updated: datetime
+    created_at: datetime
 
     class Config:
         from_attributes = True
 
-#################### class #################
-
-
-class ClassBase(BaseModel):
-    course_id: int
-    year_id: int
-    class_name: str
-    description: Optional[str] = None
-
-class ClassCreate(ClassBase):
-    pass
-
-class ClassUpdate(ClassBase):
-    pass
-
-class ClassOut(ClassBase):
-    id: int
-    class Config:
-        from_attributes = True
-
-####################### Section #######################
-
-
-class SectionBase(BaseModel):
-    class_id: int
-    name: str
-    strength: Optional[int] = 0
-
-class SectionCreate(SectionBase):
-    pass
-
-class SectionUpdate(SectionBase):
-    pass
-
-class SectionOut(SectionBase):
-    id: int
-    class Config:
-        from_attributes = True
 ############################ department #############################
 
 

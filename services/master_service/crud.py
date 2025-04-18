@@ -3,10 +3,9 @@ from services.master_service import models , schemas
 from services.master_service.models import *
 from services.master_service.schemas import *
 from fastapi import HTTPException
+from sqlalchemy.orm import joinedload
+from fastapi import HTTPException, status
 
-
-
-# from . import models, schemas
 ##################### vehicle #########################
 
 def create_vehicle(db: Session, vehicle: schemas.VehicleCreate):
@@ -18,8 +17,6 @@ def create_vehicle(db: Session, vehicle: schemas.VehicleCreate):
 
 def get_vehicles(db: Session, skip: int = 0, limit: int = 10):
     return db.query(models.Vehicle).offset(skip).limit(limit).all()
-
-
 
 def get_vehicle(db: Session, vehicle_id: int):
     return db.query(models.Vehicle).filter(models.Vehicle.id == vehicle_id).first()
@@ -52,20 +49,20 @@ def create_course(db: Session, course: schemas.CourseCreate):
 def get_course(db: Session, course_id: int):
     return db.query(models.Course).filter(models.Course.id == course_id).first()
 
-def get_courses(db: Session, skip: int = 0, limit: int = 10):
-    return db.query(models.Course).offset(skip).limit(limit).all()
+def get_all_courses(db: Session):
+    return db.query(models.Course).all()
 
-def update_course(db: Session, course_id: int, course: schemas.CourseUpdate):
-    db_course = db.query(models.Course).filter(models.Course.id == course_id).first()
+def update_course(db: Session, course_id: int, course_data: schemas.CourseUpdate):
+    db_course = get_course(db, course_id)
     if db_course:
-        for key, value in course.dict().items():
+        for key, value in course_data.dict().items():
             setattr(db_course, key, value)
         db.commit()
         db.refresh(db_course)
     return db_course
 
 def delete_course(db: Session, course_id: int):
-    db_course = db.query(models.Course).filter(models.Course.id == course_id).first()
+    db_course = get_course(db, course_id)
     if db_course:
         db.delete(db_course)
         db.commit()
@@ -111,8 +108,49 @@ def delete_stream(db: Session, stream_id: int):
     db.commit()
     return {"msg": "Stream deleted"}
 
-######################### Institute Profile Management #########################
+####################### class #########################
 
+def create_class(db: Session, class_data: schemas.ClassCreate):
+    # Check if stream exists
+    stream = db.query(models.Stream).filter(models.Stream.id == class_data.stream_id).first()
+    if not stream:
+        raise HTTPException(status_code=404, detail="Stream not found")
+
+    new_class = models.ClassTable(**class_data.dict())
+    db.add(new_class)
+    db.commit()
+    db.refresh(new_class)
+    return new_class
+
+def get_all_classes(db: Session):
+    return db.query(models.ClassTable).all()
+
+def get_class_by_id(db: Session, class_id: int):
+    class_obj = db.query(models.ClassTable).filter(models.ClassTable.id == class_id).first()
+    if not class_obj:
+        raise HTTPException(status_code=404, detail="Class not found")
+    return class_obj
+
+def update_class(db: Session, class_id: int, class_data: schemas.ClassUpdate):
+    class_obj = db.query(models.ClassTable).filter(models.ClassTable.id == class_id).first()
+    if not class_obj:
+        raise HTTPException(status_code=404, detail="Class not found")
+    for key, value in class_data.dict(exclude_unset=True).items():
+        setattr(class_obj, key, value)
+    db.commit()
+    db.refresh(class_obj)
+    return class_obj
+
+def delete_class(db: Session, class_id: int):
+    class_obj = db.query(models.ClassTable).filter(models.ClassTable.id == class_id).first()
+    if not class_obj:
+        raise HTTPException(status_code=404, detail="Class not found")
+    db.delete(class_obj)
+    db.commit()
+    return {"detail": "Class deleted"}
+####################### Section #########################
+
+######################### Institute Profile Management #########################
 
 def create_institute_profile(db: Session, data: InstituteProfileCreate):
     institute_profile = InstituteProfile(**data.dict())
@@ -144,7 +182,6 @@ def delete_institute_profile(db: Session, id: int):
     return institute_profile
 
 ####################### Infrastructure Management #########################
-
 
 def create_infrastructure(db: Session, infrastructure: schemas.InfrastructureCreate):
     db_infra = models.Infrastructure(**infrastructure.dict())
@@ -206,14 +243,10 @@ def delete_club_details(db: Session, club_id: int):
         db.commit()
     return db_club
 
-#################### Holiday & Calende ##########################
+#################### Holiday_Calende ##########################
 
-def create_holiday(db: Session, holiday: schemas.HolidayCalendarCreate):
-    db_holiday = models.HolidayCalendar(
-        holiday_name=holiday.holiday_name,
-        holiday_type=holiday.holiday_type,
-        holidays=[models.HolidayDate(date=hd.date) for hd in holiday.holidays]
-    )
+def create_holiday(db: Session, holiday: schemas.HolidayCreate):
+    db_holiday = models.HolidayCalendar(**holiday.dict())
     db.add(db_holiday)
     db.commit()
     db.refresh(db_holiday)
@@ -222,29 +255,26 @@ def create_holiday(db: Session, holiday: schemas.HolidayCalendarCreate):
 def get_holiday(db: Session, holiday_id: int):
     return db.query(models.HolidayCalendar).filter(models.HolidayCalendar.id == holiday_id).first()
 
-def get_all_holidays(db: Session, skip: int = 0, limit: int = 10):
-    return db.query(models.HolidayCalendar).offset(skip).limit(limit).all()
+def get_all_holidays(db: Session):
+    return db.query(models.HolidayCalendar).all()
 
-def update_holiday(db: Session, holiday_id: int, holiday: schemas.HolidayCalendarCreate):
-    db_holiday = db.query(models.HolidayCalendar).filter(models.HolidayCalendar.id == holiday_id).first()
+def update_holiday(db: Session, holiday_id: int, updated_data: schemas.HolidayUpdate):
+    db_holiday = get_holiday(db, holiday_id)
     if db_holiday:
-        db_holiday.holiday_name = holiday.holiday_name
-        db_holiday.holiday_type = holiday.holiday_type
-        db_holiday.holidays = [models.HolidayDate(date=hd.date) for hd in holiday.holidays]
+        for key, value in updated_data.dict().items():
+            setattr(db_holiday, key, value)
         db.commit()
         db.refresh(db_holiday)
     return db_holiday
 
 def delete_holiday(db: Session, holiday_id: int):
-    db_holiday = db.query(models.HolidayCalendar).filter(models.HolidayCalendar.id == holiday_id).first()
+    db_holiday = get_holiday(db, holiday_id)
     if db_holiday:
         db.delete(db_holiday)
         db.commit()
     return db_holiday
 
-
 #######################  events #######################
-
 
 def create_event(db: Session, event: EventCreate):
     new_event = Event(**event.dict())
@@ -277,7 +307,6 @@ def delete_event(db: Session, event_id: int):
 
 ######################  EXAM ###########################
 
-
 def create_exam(db: Session, exam: ExamCreate):
     exam_data = exam.dict()
     new_exam = Exam(**exam_data)
@@ -309,139 +338,39 @@ def delete_exam(db: Session, exam_id: int):
         db.commit()
     return exam
 
-################## Archive Academic Year #######################
+########################### Academic Year #########################
 
 
-def create_archived_data(db: Session, data: ArchivedDataCreate):
-    archived = ArchivedData(**data.dict())
-    db.add(archived)
+def create_academic_year(db: Session, year: schemas.AcademicYearCreate):
+    db_year = models.AcademicYear(**year.dict())
+    db.add(db_year)
     db.commit()
-    db.refresh(archived)
-    return archived
-
-def get_all_archived_data(db: Session):
-    return db.query(ArchivedData).all()
-
-def get_archived_data_by_id(db: Session, id: int):
-    return db.query(ArchivedData).filter(ArchivedData.id == id).first()
-
-def update_archived_data(db: Session, id: int, data: ArchivedDataUpdate):
-    archived = db.query(ArchivedData).filter(ArchivedData.id == id).first()
-    if archived:
-        for key, value in data.dict(exclude_unset=True).items():
-            setattr(archived, key, value)
-        db.commit()
-        db.refresh(archived)
-    return archived
-
-def delete_archived_data(db: Session, id: int):
-    archived = db.query(ArchivedData).filter(ArchivedData.id == id).first()
-    if archived:
-        db.delete(archived)
-        db.commit()
-    return archived
-
-#################### Academic Year #######################
-
-
-def create_academic_year(db: Session, data: AcademicYearCreate):
-    if data.is_active:
-        db.query(AcademicYear).update({AcademicYear.is_active: False})
-    new_year = AcademicYear(**data.dict())
-    db.add(new_year)
-    db.commit()
-    db.refresh(new_year)
-    return new_year
+    db.refresh(db_year)
+    return db_year
 
 def get_all_academic_years(db: Session):
-    return db.query(AcademicYear).all()
+    return db.query(models.AcademicYear).all()
 
-def get_academic_year_by_id(db: Session, id: int):
-    return db.query(AcademicYear).filter(AcademicYear.id == id).first()
+def get_academic_year(db: Session, year_id: int):
+    return db.query(models.AcademicYear).filter(models.AcademicYear.id == year_id).first()
 
-def update_academic_year(db: Session, id: int, data: AcademicYearUpdate):
-    academic = db.query(AcademicYear).filter(AcademicYear.id == id).first()
-    if academic:
-        if data.is_active:
-            db.query(AcademicYear).update({AcademicYear.is_active: False})
-        for key, value in data.dict(exclude_unset=True).items():
-            setattr(academic, key, value)
+def update_academic_year(db: Session, year_id: int, updated: schemas.AcademicYearUpdate):
+    db_year = get_academic_year(db, year_id)
+    if db_year:
+        for key, value in updated.dict().items():
+            setattr(db_year, key, value)
         db.commit()
-        db.refresh(academic)
-    return academic
+        db.refresh(db_year)
+    return db_year
 
-def delete_academic_year(db: Session, id: int):
-    academic = db.query(AcademicYear).filter(AcademicYear.id == id).first()
-    if academic:
-        db.delete(academic)
+def delete_academic_year(db: Session, year_id: int):
+    db_year = get_academic_year(db, year_id)
+    if db_year:
+        db.delete(db_year)
         db.commit()
-    return academic
-
-####################### class #########################
-
-def create_class(db: Session, data: ClassCreate):
-    new_class = ClassTable(**data.dict())
-    db.add(new_class)
-    db.commit()
-    db.refresh(new_class)
-    return new_class
-
-def get_all_classes(db: Session):
-    return db.query(ClassTable).all()
-
-def get_class_by_id(db: Session, id: int):
-    return db.query(ClassTable).filter(ClassTable.id == id).first()
-
-def update_class(db: Session, id: int, data: ClassUpdate):
-    class_obj = db.query(ClassTable).filter(ClassTable.id == id).first()
-    if class_obj:
-        for key, value in data.dict(exclude_unset=True).items():
-            setattr(class_obj, key, value)
-        db.commit()
-        db.refresh(class_obj)
-    return class_obj
-
-def delete_class(db: Session, id: int):
-    class_obj = db.query(ClassTable).filter(ClassTable.id == id).first()
-    if class_obj:
-        db.delete(class_obj)
-        db.commit()
-    return class_obj
-
-####################### Section #########################
-
-
-def create_section(db: Session, data: SectionCreate):
-    section = Section(**data.dict())
-    db.add(section)
-    db.commit()
-    db.refresh(section)
-    return section
-
-def get_all_sections(db: Session):
-    return db.query(Section).all()
-
-def get_section_by_id(db: Session, id: int):
-    return db.query(Section).filter(Section.id == id).first()
-
-def update_section(db: Session, id: int, data: SectionUpdate):
-    section = db.query(Section).filter(Section.id == id).first()
-    if section:
-        for key, value in data.dict(exclude_unset=True).items():
-            setattr(section, key, value)
-        db.commit()
-        db.refresh(section)
-    return section
-
-def delete_section(db: Session, id: int):
-    section = db.query(Section).filter(Section.id == id).first()
-    if section:
-        db.delete(section)
-        db.commit()
-    return section
+    return db_year
 
 ############################ department #############################
-
 
 def create_department(db: Session, data: DepartmentCreate):
     dept = Department(**data.dict())
@@ -473,7 +402,6 @@ def delete_department(db: Session, id: int):
     return dept
 
 ####################### designation #########################
-
 
 def create_designation(db: Session, data: DesignationCreate):
     designation = Designation(**data.dict())

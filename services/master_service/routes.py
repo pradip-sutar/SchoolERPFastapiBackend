@@ -40,35 +40,34 @@ def delete_vehicle(vehicle_id: int, db: Session = Depends(get_db)):
 
 ##################### Courses #########################
 
-@router.post("/courses/", response_model=schemas.CourseOut)  # Course == CourseOut
-def create_course(course: schemas.CourseCreate, db: Session = Depends(get_db)):
-    return crud.create_course(db=db, course=course)
+@router.post("/courses/", response_model=schemas.CourseOut)
+def create(course: schemas.CourseCreate, db: Session = Depends(get_db)):
+    return crud.create_course(db, course)
+
+@router.get("/courses/", response_model=list[schemas.CourseOut])
+def get_all(db: Session = Depends(get_db)):
+    return crud.get_all_courses(db)
 
 @router.get("/courses/{course_id}", response_model=schemas.CourseOut)
-def read_course(course_id: int, db: Session = Depends(get_db)):
-    db_course = crud.get_course(db, course_id=course_id)
-    if db_course is None:
+def get_one(course_id: int, db: Session = Depends(get_db)):
+    course = crud.get_course(db, course_id)
+    if not course:
         raise HTTPException(status_code=404, detail="Course not found")
-    return db_course
-
-@router.get("/courses/", response_model=List[schemas.CourseOut])
-def read_courses(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    courses = crud.get_courses(db, skip=skip, limit=limit)
-    return courses
+    return course
 
 @router.put("/courses/{course_id}", response_model=schemas.CourseOut)
-def update_course(course_id: int, course: schemas.CourseUpdate, db: Session = Depends(get_db)):
-    db_course = crud.update_course(db, course_id=course_id, course=course)
-    if db_course is None:
+def update(course_id: int, course: schemas.CourseUpdate, db: Session = Depends(get_db)):
+    updated = crud.update_course(db, course_id, course)
+    if not updated:
         raise HTTPException(status_code=404, detail="Course not found")
-    return db_course
+    return updated
 
-@router.delete("/courses/{course_id}", response_model=schemas.CourseOut)
-def delete_course(course_id: int, db: Session = Depends(get_db)):
-    db_course = crud.delete_course(db, course_id=course_id)
-    if db_course is None:
+@router.delete("/courses/{course_id}")
+def delete(course_id: int, db: Session = Depends(get_db)):
+    deleted = crud.delete_course(db, course_id)
+    if not deleted:
         raise HTTPException(status_code=404, detail="Course not found")
-    return db_course
+    return {"detail": "Course deleted successfully"}
 
 ########################### stream #########################
 
@@ -95,6 +94,29 @@ def update_stream(stream_id: int, stream: schemas.StreamUpdate, db: Session = De
 @router.delete("/stream/{stream_id}")
 def delete_stream(stream_id: int, db: Session = Depends(get_db)):
     return crud.delete_stream(db, stream_id)
+
+############################  Class ######################
+
+@router.post("/", response_model=schemas.ClassOut)
+def create_class(class_data: schemas.ClassCreate, db: Session = Depends(get_db)):
+    return crud.create_class(db, class_data)
+
+@router.get("/", response_model=list[schemas.ClassOut])
+def get_all_classes(db: Session = Depends(get_db)):
+    return crud.get_all_classes(db)
+
+@router.get("/{class_id}", response_model=schemas.ClassOut)
+def get_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    return crud.get_class_by_id(db, class_id)
+
+@router.put("/{class_id}", response_model=schemas.ClassOut)
+def update_class(class_id: int, class_data: schemas.ClassUpdate, db: Session = Depends(get_db)):
+    return crud.update_class(db, class_id, class_data)
+
+@router.delete("/{class_id}")
+def delete_class(class_id: int, db: Session = Depends(get_db)):
+    return crud.delete_class(db, class_id)
+######################## Section #########################
 
 ######################### Institute Profile Management #########################
 
@@ -191,36 +213,36 @@ def delete_club(club_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Club not found")
     return db_club
 
-#################### Holiday & Calende ##########################
+#################### Holiday_Calende ##########################
 
-@router.post("/holidays/", response_model=schemas.HolidayCalendarInDBBase)
-def create_holiday(holiday: schemas.HolidayCalendarCreate, db: Session = Depends(get_db)):
-    return crud.create_holiday(db=db, holiday=holiday)
+@router.post("/holiday_calender/", response_model=schemas.HolidayOut)
+def create(holiday: schemas.HolidayCreate, db: Session = Depends(get_db)):
+    return crud.create_holiday(db, holiday)
 
-@router.get("/holidays/{holiday_id}", response_model=schemas.HolidayCalendarInDBBase)
-def read_holiday(holiday_id: int, db: Session = Depends(get_db)):
-    db_holiday = crud.get_holiday(db, holiday_id=holiday_id)
-    if db_holiday is None:
+@router.get("/holiday_calender/{holiday_id}", response_model=schemas.HolidayOut)
+def read(holiday_id: int, db: Session = Depends(get_db)):
+    holiday = crud.get_holiday(db, holiday_id)
+    if not holiday:
+        raise HTTPException(status_code=404, detail="Holiday not found")
+    return holiday
+
+@router.get("/holiday_calender/", response_model=list[schemas.HolidayOut])
+def read_all(db: Session = Depends(get_db)):
+    return crud.get_all_holidays(db)
+
+@router.put("/holiday_calender/{holiday_id}", response_model=schemas.HolidayOut)
+def update(holiday_id: int, holiday: schemas.HolidayUpdate, db: Session = Depends(get_db)):
+    db_holiday = crud.update_holiday(db, holiday_id, holiday)
+    if not db_holiday:
         raise HTTPException(status_code=404, detail="Holiday not found")
     return db_holiday
 
-@router.get("/holidays/", response_model=List[schemas.HolidayCalendarInDBBase])
-def read_holidays(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_holidays(db, skip=skip, limit=limit)
-
-@router.put("/holidays/{holiday_id}", response_model=schemas.HolidayCalendarInDBBase)
-def update_holiday(holiday_id: int, holiday: schemas.HolidayCalendarCreate, db: Session = Depends(get_db)):
-    db_holiday = crud.update_holiday(db, holiday_id=holiday_id, holiday=holiday)
-    if db_holiday is None:
+@router.delete("/holiday_calender/{holiday_id}")
+def delete(holiday_id: int, db: Session = Depends(get_db)):
+    deleted = crud.delete_holiday(db, holiday_id)
+    if not deleted:
         raise HTTPException(status_code=404, detail="Holiday not found")
-    return db_holiday
-
-@router.delete("/holidays/{holiday_id}", response_model=schemas.HolidayCalendarInDBBase)
-def delete_holiday(holiday_id: int, db: Session = Depends(get_db)):
-    db_holiday = crud.delete_holiday(db, holiday_id=holiday_id)
-    if db_holiday is None:
-        raise HTTPException(status_code=404, detail="Holiday not found")
-    return db_holiday
+    return {"message": "Holiday deleted successfully"}
 
 ###########################  events ###############################
 
@@ -253,6 +275,7 @@ def delete_event(event_id: int, db: Session = Depends(get_db)):
     if deleted is None:
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event deleted successfully"}
+
 #############################  EXAM ##############################
 
 @router.post("/exam/", response_model=schemas.ExamOut)
@@ -284,136 +307,96 @@ def delete_exam(exam_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Exam not found")
     return {"message": "Exam deleted successfully"}
 
-#################### Archive Academic Year #######################
-
-
-@router.post("/archived/", response_model=schemas.ArchivedDataOut)
-def create_archived_data(data: schemas.ArchivedDataCreate, db: Session = Depends(get_db)):
-    return crud.create_archived_data(db, data)
-
-@router.get("/archived/", response_model=List[schemas.ArchivedDataOut])
-def get_all_archived(db: Session = Depends(get_db)):
-    return crud.get_all_archived_data(db)
-
-@router.get("/archived/{id}", response_model=schemas.ArchivedDataOut)
-def get_archived_by_id(id: int, db: Session = Depends(get_db)):
-    archived = crud.get_archived_data_by_id(db, id)
-    if not archived:
-        raise HTTPException(status_code=404, detail="Archived record not found")
-    return archived
-
-@router.put("/archived/{id}", response_model=schemas.ArchivedDataOut)
-def update_archived(id: int, data: schemas.ArchivedDataUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_archived_data(db, id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Archived record not found")
-    return updated
-
-@router.delete("/archived/{id}")
-def delete_archived(id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_archived_data(db, id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Archived record not found")
-    return {"message": "Archived record deleted successfully"}
-
-##########################  Academic Year ######################
-
+########################### Academic Year #############################
 
 @router.post("/academic_year/", response_model=schemas.AcademicYearOut)
-def create_year(data: schemas.AcademicYearCreate, db: Session = Depends(get_db)):
-    return crud.create_academic_year(db, data)
+def create_academic_year(year: schemas.AcademicYearCreate, db: Session = Depends(get_db)):
+    return crud.create_academic_year(db, year)
 
 @router.get("/academic_year/", response_model=list[schemas.AcademicYearOut])
-def list_years(db: Session = Depends(get_db)):
+def get_all_years(db: Session = Depends(get_db)):
     return crud.get_all_academic_years(db)
 
-@router.get("/academic_year/{id}", response_model=schemas.AcademicYearOut)
-def get_year(id: int, db: Session = Depends(get_db)):
-    year = crud.get_academic_year_by_id(db, id)
+@router.get("/academic_year/{year_id}", response_model=schemas.AcademicYearOut)
+def get_year(year_id: int, db: Session = Depends(get_db)):
+    year = crud.get_academic_year(db, year_id)
     if not year:
         raise HTTPException(status_code=404, detail="Academic year not found")
     return year
 
-@router.put("/academic_year/{id}", response_model=schemas.AcademicYearOut)
-def update_year(id: int, data: schemas.AcademicYearUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_academic_year(db, id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Academic year not found")
-    return updated
+@router.put("/academic_year/{year_id}", response_model=schemas.AcademicYearOut)
+def update_year(year_id: int, updated: schemas.AcademicYearUpdate, db: Session = Depends(get_db)):
+    return crud.update_academic_year(db, year_id, updated)
 
-@router.delete("/academic_year/{id}")
-def delete_year(id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_academic_year(db, id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Academic year not found")
-    return {"message": "Academic year deleted successfully"}
+@router.delete("/academic_year/{year_id}")
+def delete_year(year_id: int, db: Session = Depends(get_db)):
+    crud.delete_academic_year(db, year_id)
+    return {"detail": "Deleted successfully"}
 
-############################  Class ######################
+# #################### Archive Academic Year #######################
 
+# @router.post("/archived/", response_model=schemas.ArchivedDataOut)
+# def create_archived_data(data: schemas.ArchivedDataCreate, db: Session = Depends(get_db)):
+#     return crud.create_archived_data(db, data)
 
-@router.post("/class/", response_model=schemas.ClassOut)
-def create_class(data: schemas.ClassCreate, db: Session = Depends(get_db)):
-    return crud.create_class(db, data)
+# @router.get("/archived/", response_model=List[schemas.ArchivedDataOut])
+# def get_all_archived(db: Session = Depends(get_db)):
+#     return crud.get_all_archived_data(db)
 
-@router.get("/class/", response_model=List[schemas.ClassOut])
-def get_all_classes(db: Session = Depends(get_db)):
-    return crud.get_all_classes(db)
+# @router.get("/archived/{id}", response_model=schemas.ArchivedDataOut)
+# def get_archived_by_id(id: int, db: Session = Depends(get_db)):
+#     archived = crud.get_archived_data_by_id(db, id)
+#     if not archived:
+#         raise HTTPException(status_code=404, detail="Archived record not found")
+#     return archived
 
-@router.get("/class/{id}", response_model=schemas.ClassOut)
-def get_class(id: int, db: Session = Depends(get_db)):
-    class_obj = crud.get_class_by_id(db, id)
-    if not class_obj:
-        raise HTTPException(status_code=404, detail="Class not found")
-    return class_obj
+# @router.put("/archived/{id}", response_model=schemas.ArchivedDataOut)
+# def update_archived(id: int, data: schemas.ArchivedDataUpdate, db: Session = Depends(get_db)):
+#     updated = crud.update_archived_data(db, id, data)
+#     if not updated:
+#         raise HTTPException(status_code=404, detail="Archived record not found")
+#     return updated
 
-@router.put("/class/{id}", response_model=schemas.ClassOut)
-def update_class(id: int, data: schemas.ClassUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_class(db, id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Class not found")
-    return updated
+# @router.delete("/archived/{id}")
+# def delete_archived(id: int, db: Session = Depends(get_db)):
+#     deleted = crud.delete_archived_data(db, id)
+#     if not deleted:
+#         raise HTTPException(status_code=404, detail="Archived record not found")
+#     return {"message": "Archived record deleted successfully"}
 
-@router.delete("/class/{id}")
-def delete_class(id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_class(db, id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Class not found")
-    return {"message": "Class deleted successfully"}
+# ##########################  Academic Year ######################
 
-######################## Section #########################
+# @router.post("/academic_year/", response_model=schemas.AcademicYearOut)
+# def create_year(data: schemas.AcademicYearCreate, db: Session = Depends(get_db)):
+#     return crud.create_academic_year(db, data)
 
+# @router.get("/academic_year/", response_model=list[schemas.AcademicYearOut])
+# def list_years(db: Session = Depends(get_db)):
+#     return crud.get_all_academic_years(db)
 
-@router.post("/section/", response_model=schemas.SectionOut)
-def create_section(data: schemas.SectionCreate, db: Session = Depends(get_db)):
-    return crud.create_section(db, data)
+# @router.get("/academic_year/{id}", response_model=schemas.AcademicYearOut)
+# def get_year(id: int, db: Session = Depends(get_db)):
+#     year = crud.get_academic_year_by_id(db, id)
+#     if not year:
+#         raise HTTPException(status_code=404, detail="Academic year not found")
+#     return year
 
-@router.get("/section/", response_model=List[schemas.SectionOut])
-def get_all_sections(db: Session = Depends(get_db)):
-    return crud.get_all_sections(db)
+# @router.put("/academic_year/{id}", response_model=schemas.AcademicYearOut)
+# def update_year(id: int, data: schemas.AcademicYearUpdate, db: Session = Depends(get_db)):
+#     updated = crud.update_academic_year(db, id, data)
+#     if not updated:
+#         raise HTTPException(status_code=404, detail="Academic year not found")
+#     return updated
 
-@router.get("/section/{id}", response_model=schemas.SectionOut)
-def get_section(id: int, db: Session = Depends(get_db)):
-    section = crud.get_section_by_id(db, id)
-    if not section:
-        raise HTTPException(status_code=404, detail="Section not found")
-    return section
+# @router.delete("/academic_year/{id}")
+# def delete_year(id: int, db: Session = Depends(get_db)):
+#     deleted = crud.delete_academic_year(db, id)
+#     if not deleted:
+#         raise HTTPException(status_code=404, detail="Academic year not found")
+#     return {"message": "Academic year deleted successfully"}
 
-@router.put("/section/{id}", response_model=schemas.SectionOut)
-def update_section(id: int, data: schemas.SectionUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_section(db, id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Section not found")
-    return updated
-
-@router.delete("/section/{id}")
-def delete_section(id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_section(db, id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Section not found")
-    return {"message": "Section deleted successfully"}
 
 ####################  department #########################
-
 
 @router.post("/department/", response_model=schemas.DepartmentOut)
 def create_department(data: schemas.DepartmentCreate, db: Session = Depends(get_db)):
@@ -477,7 +460,6 @@ def delete_designation(id: int, db: Session = Depends(get_db)):
     return {"message": "Designation deleted successfully"}
 
 ###########################  syllabus #########################
-
 
 @router.post("/syllabus/", response_model=schemas.SyllabusOut)
 def create_syllabus(data: schemas.SyllabusCreate, db: Session = Depends(get_db)):

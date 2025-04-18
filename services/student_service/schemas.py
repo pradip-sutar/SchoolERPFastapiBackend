@@ -2,42 +2,22 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import date
 from enum import Enum
+from services.master_service.schemas import ClubDetails
+from .models import GenderEnum, CasteEnum, ReligionEnum, BloodGroupEnum, AcademicYearEnum, CourseEnum, StreamEnum, ClassEnum, SectionEnum
 
-class GenderEnum(str, Enum):
-    male = "Male"
-    female = "Female"
-    other = "Other"
-
-class CasteEnum(str, Enum):
-    general = "General"
-    obc = "OBC"
-    sc = "SC"
-    st = "ST"
-    other = "Other"
-
-class ReligionEnum(str, Enum):
-    hindu = "Hindu"
-    muslim = "Muslim"
-    christian = "Christian"
-    sikh = "Sikh"
-    other = "Other"
-
-class BloodGroupEnum(str, Enum):
-    a_positive = "A+"
-    a_negative = "A-"
-    b_positive = "B+"
-    b_negative = "B-"
-    ab_positive = "AB+"
-    ab_negative = "AB-"
-    o_positive = "O+"
-    o_negative = "O-"
 
 class StudentBase(BaseModel):
     registration_id: str
     barcode: Optional[str]
-    academic_years_id: int
+
+    academic_year: AcademicYearEnum
+    course: CourseEnum
+    stream: StreamEnum
+    student_class: ClassEnum
+    section: SectionEnum
+
     first_name: str
-    last_name: str
+    last_name: Optional[str]
     class_roll_no: Optional[str]
     exam_roll_no: Optional[str]
     pen_no: Optional[str]
@@ -52,18 +32,17 @@ class StudentBase(BaseModel):
     aadhar_no: Optional[str]
     gender: Optional[GenderEnum]
     mother_toungue: Optional[str]
-    phone: Optional[int]
-    course_id: int
-    class_table_id: int
-    section_id: int
+    phone: Optional[str]
     board_name: Optional[str]
     hostel_alounces: Optional[bool]
     tc_date: Optional[date]
 
+
 class StudentCreate(StudentBase):
     pass
 
-class Student(StudentBase):
+
+class StudentOut(StudentBase):
     admission_no: int
 
     class Config:
@@ -95,7 +74,7 @@ class ScholarshipUpdate(ScholarshipBase):
 class ScholarshipOut(ScholarshipBase):
     id: int
 
-    class Config:
+    class Config: 
         from_attributes = True
 
 ################# Parent  #######################
@@ -133,6 +112,36 @@ class ParentUpdate(BaseModel):
 
 class ParentOut(ParentBase):
     id: int
+
+    class Config:
+        from_attributes = True
+
+################# Club Membership  #######################
+# Base Schema
+class ClubMembershipBase(BaseModel):
+    admission_no: int
+    club_name: int
+    join_date: date
+    role: str
+
+# Create Schema
+class ClubMembershipCreate(ClubMembershipBase):
+    pass
+
+# Update Schema
+class ClubMembershipUpdate(BaseModel):
+    join_date: Optional[date] = None
+    role: Optional[str] = None
+
+# Response Schema
+class ClubMembershipOut(BaseModel):
+    id: int
+    admission_no: int
+    club_name: int
+    join_date: date
+    role: str
+    students: Optional[StudentOut]
+    club: Optional[ClubDetails]
 
     class Config:
         from_attributes = True

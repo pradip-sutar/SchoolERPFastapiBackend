@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 from sqlalchemy.orm import joinedload
 from fastapi import HTTPException, status
+from services.master_service.models import ClubDetails
 
 
 
@@ -12,27 +13,25 @@ def create_student(db: Session, student: schemas.StudentCreate):
     db.refresh(db_student)
     return db_student
 
-def get_students(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Student).offset(skip).limit(limit).all()
 
-def get_student(db: Session, student_id: int):
-    return db.query(models.Student).filter(models.Student.admission_no == student_id).first()
+def get_student(db: Session, admission_no: int):
+    student = db.query(models.Student).filter(models.Student.admission_no == admission_no).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return student
 
-def update_student(db: Session, student_id: int, student: schemas.StudentCreate):
-    db_student = db.query(models.Student).filter(models.Student.admission_no == student_id).first()
-    if db_student:
-        for key, value in student.dict().items():
-            setattr(db_student, key, value)
-        db.commit()
-        db.refresh(db_student)
-    return db_student
 
-def delete_student(db: Session, student_id: int):
-    db_student = db.query(models.Student).filter(models.Student.admission_no == student_id).first()
-    if db_student:
-        db.delete(db_student)
-        db.commit()
-    return db_student
+def get_all_students(db: Session):
+    return db.query(models.Student).all()
+
+
+def delete_student(db: Session, admission_no: int):
+    student = db.query(models.Student).filter(models.Student.admission_no == admission_no).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    db.delete(student)
+    db.commit()
+    return {"msg": "Deleted successfully"}
 
 ##################### Scholarship  #######################
 
@@ -125,3 +124,57 @@ def delete_parent(db: Session, parent_id: int):
     db.delete(db_parent)
     db.commit()
     return {"detail": "Parent deleted successfully"}
+
+##################### Club Membership  #######################
+
+
+def create_membership(db: Session, membership: schemas.ClubMembershipCreate):
+    # Check student exists
+    student = db.query(models.Student).filter_by(admission_no=membership.admission_no).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    # Check club exists
+    club = db.query(ClubDetails).filter_by(id=membership.club_name).first()
+    if not club:
+        raise HTTPException(status_code=404, detail="Club not found")
+
+    # Create new membership
+    db_membership = models.ClubMembership(**membership.dict())
+    db.add(db_membership)
+    db.commit()
+    db.refresh(db_membership)
+    return db_membership
+
+
+def get_membership(db: Session, membership_id: int):
+    membership = db.query(models.ClubMembership).filter_by(id=membership_id).first()
+    if not membership:
+        raise HTTPException(status_code=404, detail="Membership not found")
+    return membership
+
+
+def get_all_memberships(db: Session):
+    return db.query(models.ClubMembership).all()
+
+
+def update_membership(db: Session, membership_id: int, updates: schemas.ClubMembershipUpdate):
+    membership = db.query(models.ClubMembership).filter_by(id=membership_id).first()
+    if not membership:
+        raise HTTPException(status_code=404, detail="Membership not found")
+
+    for key, value in updates.dict(exclude_unset=True).items():
+        setattr(membership, key, value)
+
+    db.commit()
+    db.refresh(membership)
+    return membership
+
+
+def delete_membership(db: Session, membership_id: int):
+    membership = db.query(models.ClubMembership).filter_by(id=membership_id).first()
+    if not membership:
+        raise HTTPException(status_code=404, detail="Membership not found")
+    db.delete(membership)
+    db.commit()
+    return {"detail": "Membership deleted successfully"}
