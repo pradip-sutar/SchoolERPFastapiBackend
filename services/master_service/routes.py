@@ -116,7 +116,32 @@ def update_class(class_id: int, class_data: schemas.ClassUpdate, db: Session = D
 @router.delete("/{class_id}")
 def delete_class(class_id: int, db: Session = Depends(get_db)):
     return crud.delete_class(db, class_id)
+
 ######################## Section #########################
+
+@router.post("/section/", response_model=schemas.SectionOut)
+def create_section(section: schemas.SectionCreate, db: Session = Depends(get_db)):
+    return crud.create_section(db, section)
+
+
+@router.get("/section/", response_model=List[schemas.SectionOut])
+def get_all_sections(db: Session = Depends(get_db)):
+    return crud.get_all_sections(db)
+
+
+@router.get("/section/{section_id}", response_model=schemas.SectionOut)
+def get_section(section_id: int, db: Session = Depends(get_db)):
+    return crud.get_section_by_id(db, section_id)
+
+
+@router.put("/section/{section_id}", response_model=schemas.SectionOut)
+def update_section(section_id: int, section: schemas.SectionUpdate, db: Session = Depends(get_db)):
+    return crud.update_section(db, section_id, section)
+
+
+@router.delete("/section/{section_id}")
+def delete_section(section_id: int, db: Session = Depends(get_db)):
+    return crud.delete_section(db, section_id)
 
 ######################### Institute Profile Management #########################
 

@@ -65,9 +65,23 @@ class ClassTable(Base):
 
     stream = relationship("Stream", back_populates="classes")  # Add this to StreamModel too
     # students = relationship("Student",back_populates="classes") 
+    sections = relationship("Section", back_populates="class_info")
 
 ####################### Section #######################
 
+
+class Section(Base):
+    __tablename__ = "sections"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    section_name = Column(String, nullable=False)
+    class_id = Column(Integer, ForeignKey("classes.id", ondelete="CASCADE"), nullable=False)
+    student_strength = Column(Integer, default=0)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    class_info = relationship("ClassTable", back_populates="sections")
     
 ######################### Institute Profile Management #########################
 

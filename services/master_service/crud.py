@@ -110,7 +110,7 @@ def delete_stream(db: Session, stream_id: int):
 
 ####################### class #########################
 
-def create_class(db: Session, class_data: schemas.ClassCreate):
+def create_class(db: Session, class_data: schemas.ClassCreate): 
     # Check if stream exists
     stream = db.query(models.Stream).filter(models.Stream.id == class_data.stream_id).first()
     if not stream:
@@ -149,6 +149,51 @@ def delete_class(db: Session, class_id: int):
     db.commit()
     return {"detail": "Class deleted"}
 ####################### Section #########################
+
+def create_section(db: Session, section: schemas.SectionCreate):
+    class_instance = db.query(models.ClassTable).filter(models.ClassTable.id == section.class_id).first()
+    if not class_instance:
+        raise HTTPException(status_code=404, detail="Class not found")
+    
+    db_section = models.Section(**section.dict())
+    db.add(db_section)
+    db.commit()
+    db.refresh(db_section)
+    return db_section
+
+
+def get_all_sections(db: Session):
+    return db.query(models.Section).all()
+
+
+def get_section_by_id(db: Session, section_id: int):
+    section = db.query(models.Section).filter(models.Section.id == section_id).first()
+    if not section:
+        raise HTTPException(status_code=404, detail="Section not found")
+    return section
+
+
+def update_section(db: Session, section_id: int, section: schemas.SectionUpdate):
+    db_section = db.query(models.Section).filter(models.Section.id == section_id).first()
+    if not db_section:
+        raise HTTPException(status_code=404, detail="Section not found")
+
+    for key, value in section.dict(exclude_unset=True).items():
+        setattr(db_section, key, value)
+
+    db.commit()
+    db.refresh(db_section)
+    return db_section
+
+
+def delete_section(db: Session, section_id: int):
+    db_section = db.query(models.Section).filter(models.Section.id == section_id).first()
+    if not db_section:
+        raise HTTPException(status_code=404, detail="Section not found")
+
+    db.delete(db_section)
+    db.commit()
+    return {"message": "Section deleted successfully"}
 
 ######################### Institute Profile Management #########################
 

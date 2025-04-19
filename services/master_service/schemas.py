@@ -91,6 +91,29 @@ class ClassOut(ClassBase):
         from_attributes = True
 ####################### Section #######################
 
+
+class SectionCreate(BaseModel):
+    section_name: str
+    class_id: int
+    student_strength: Optional[int] = 0
+
+
+class SectionUpdate(BaseModel):
+    section_name: Optional[str]
+    student_strength: Optional[int]
+
+
+class SectionOut(BaseModel):
+    id: int
+    section_name: str
+    student_strength: int
+    created_at: Optional[datetime]
+    updated_at: Optional[datetime]
+    class_info: ClassOut
+
+    class Config:
+        from_attributes = True
+
 ######################### Institute Profile Management #########################
  
 
