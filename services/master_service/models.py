@@ -82,6 +82,8 @@ class Section(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     class_info = relationship("ClassTable", back_populates="sections")
+    time_table = relationship("TimetableEntry", back_populates="sections")
+    timetable_entries = relationship("TimetableEntry", back_populates="sections")
     
 ######################### Institute Profile Management #########################
 
@@ -116,6 +118,8 @@ class Infrastructure(Base):
     room_name = Column(String, nullable=False)
     room_type = Column(String, nullable=False)
     capacity = Column(Integer, nullable=False)
+
+    timetable_entries = relationship("TimetableEntry",back_populates="room")
 
 ######################## Club Management #########################
 

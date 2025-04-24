@@ -7,7 +7,8 @@ from services.master_service.routes import router as master_router
 from services.transport_service.routes import router as transport_router
 from services.purchase_service.routes import router as purchase_router
 from services.student_service.routes import router as students_router
-from db.database import Base, engine
+from services.teacher_service.routes import router as teacher_router
+from services.timetable_service.routes import router as timetable_router
 
 
 app = FastAPI(title="School ERP  2.0 FA")
@@ -21,3 +22,5 @@ app.include_router(institute_router, prefix="/api/v2/institute", tags=["Institut
 app.include_router(transport_router, prefix="/api/v2/transport", tags=["Transport"])
 app.include_router(purchase_router, prefix="/api/v2/purchase", tags=["Purchase"])
 app.include_router(students_router, prefix="/api/v2/students", tags=["Students"])
+app.include_router(teacher_router, prefix="/api/v2/teacher", tags=["Teacher"])
+app.include_router(timetable_router,prefix="/api/v2/time-table", tags=["Timetable"])

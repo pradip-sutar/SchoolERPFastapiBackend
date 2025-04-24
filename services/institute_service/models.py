@@ -78,3 +78,5 @@ class Subject(Base):
     credits = Column(Integer, default=3)
     department_id = Column(Integer, ForeignKey("departments.id"))
     department = relationship("Department",backref="subjects")
+
+    timetable_entries = relationship("TimetableEntry",back_populates="subject")
