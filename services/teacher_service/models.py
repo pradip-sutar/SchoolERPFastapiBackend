@@ -36,7 +36,7 @@ class Teacher(Base):
     seminar_paper_count = Column(Integer, nullable=False)
     qualification = Column(String, nullable=False)
 
-    timetable_entries = relationship("TimetableEntry",back_populates="teacher") 
+    class_timetable = relationship("ClassTimetable",back_populates="teacher") 
 
 class NonTeachingStaff(Base):
     __tablename__ = "non_teaching_staff"

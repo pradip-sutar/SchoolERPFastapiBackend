@@ -1,5 +1,30 @@
-from .repository import *
+from services.timetable_service import repository
+from . repository import *
 from . import schemas , models , routes
+
+######################## timeTable #####################
+
+class TimeTableService:
+
+    def __init__(self, db: Session):
+        self.repo = repository.TimeTableRepository(db)
+
+    def get_all(self):
+        return self.repo.get_all()
+
+    def get_by_id(self, timetable_id: int):
+        return self.repo.get_by_id(timetable_id)
+
+    def create(self, timetable_data: schemas.TimeTableCreate):
+        return self.repo.create(timetable_data)
+
+    def update(self, timetable_id: int, timetable_data: schemas.TimeTableUpdate):
+        return self.repo.update(timetable_id, timetable_data)
+
+    def delete(self, timetable_id: int):
+        return self.repo.delete(timetable_id)
+    
+################################ period slot ###########################
 
 class PeriodSlotService:
     def __init__(self, repository: PeriodSlotRepository):
@@ -20,21 +45,23 @@ class PeriodSlotService:
     async def delete_slot(self, slot_id: int):
         return await self.repository.delete(slot_id)
 
-class TimetableService:
-    def __init__(self, repository: TimetableRepository):
-        self.repository = repository
+############################ class Timetable ##############################
 
-    async def create_entry(self, entry_data: schemas.TimetableEntryCreate):
-        return await self.repository.create_timetable_entry(entry_data)
+class ClassTimetableService:
+    def __init__(self, db: Session):
+        self.repo = ClassTimetableRepository(db)
 
-    async def get_entry_by_id(self, entry_id: int):
-        return await self.repository.get_timetable_entry(entry_id)
+    def create_timetable(self, request: schemas.CreateClassTimetable):
+        return self.repo.create(request)
 
-    async def list_entries(self):
-        return await self.repository.get_all_entries()
+    def get_all_timetables(self):
+        return self.repo.get_all()
 
-    async def update_entry(self, entry_id: int, update_data: schemas.TimetableEntryUpdate):
-        return await self.repository.update_timetable_entry(entry_id, update_data)
+    def get_timetable(self, timetable_id: int):
+        return self.repo.get_by_id(timetable_id)
 
-    async def delete_entry(self, entry_id: int):
-        return await self.repository.delete_timetable_entry(entry_id)
+    def update_timetable(self, timetable_id: int, request: schemas.UpdateClassTimetable):
+        return self.repo.update(timetable_id, request)
+
+    def delete_timetable(self, timetable_id: int):
+        return self.repo.delete(timetable_id)

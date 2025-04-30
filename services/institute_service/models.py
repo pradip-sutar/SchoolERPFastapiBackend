@@ -79,4 +79,4 @@ class Subject(Base):
     department_id = Column(Integer, ForeignKey("departments.id"))
     department = relationship("Department",backref="subjects")
 
-    timetable_entries = relationship("TimetableEntry",back_populates="subject")
+    class_timetable = relationship("ClassTimetable",back_populates="subject")

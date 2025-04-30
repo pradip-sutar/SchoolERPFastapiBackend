@@ -2,8 +2,42 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db  # replace with your own DB dependency
 from . import schemas, service, repository
+from sqlalchemy.orm import Session
 
 router = APIRouter(tags=["Timetable"])
+
+##################### Time Table #####################
+
+@router.get("/timetable/", response_model=list[schemas.TimeTableOut])
+def get_all_timetables(db: Session = Depends(get_db)):
+    return service.TimeTableService(db).get_all()
+
+@router.get("/timetable/{timetable_id}", response_model=schemas.TimeTableOut)
+def get_timetable(timetable_id: int, db: Session = Depends(get_db)):
+    result = service.TimeTableService(db).get_by_id(timetable_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Timetable not found")
+    return result
+
+@router.post("/timetable/", response_model=schemas.TimeTableOut, status_code=status.HTTP_201_CREATED)
+def create_timetable(timetable: schemas.TimeTableCreate, db: Session = Depends(get_db)):
+    return service.TimeTableService(db).create(timetable)
+
+@router.put("/timetable/{timetable_id}", response_model=schemas.TimeTableOut)
+def update_timetable(timetable_id: int, data: schemas.TimeTableUpdate, db: Session = Depends(get_db)):
+    result = service.TimeTableService(db).update(timetable_id, data)
+    if not result:
+        raise HTTPException(status_code=404, detail="Timetable not found")
+    return result
+
+@router.delete("/timetable/{timetable_id}", response_model=schemas.TimeTableOut)
+def delete_timetable(timetable_id: int, db: Session = Depends(get_db)):
+    result = service.TimeTableService(db).delete(timetable_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Timetable not found")
+    return result
+
+################################## period slot ########################
 
 def get_service(db: AsyncSession = Depends(get_db)):
     repo = repository.PeriodSlotRepository(db)
@@ -38,36 +72,33 @@ async def delete_slot(slot_id: int, svc: service.PeriodSlotService = Depends(get
         raise HTTPException(status_code=404, detail="Period slot not found")
     return {"detail": "Period slot deleted successfully"}
 
-# Dependency injection
-def get_service(db: AsyncSession = Depends(get_db)):
-    repo = repository.TimetableRepository(db)
-    return service.TimetableService(repo)
+################################ class TimeTable ###########################
 
-@router.post("/time-table", response_model=schemas.TimetableEntryResponse)
-async def create_entry(entry: schemas.TimetableEntryCreate, svc: service.TimetableService = Depends(get_service)):
-    return await svc.create_entry(entry)
+@router.post("/class-timetabel/", response_model=schemas.ShowClassTimetable)
+def create(request: schemas.CreateClassTimetable, db: Session = Depends(get_db)):
+    return service.ClassTimetableService(db).create_timetable(request)
 
-@router.get("/{entry_id}", response_model=schemas.TimetableEntryResponse)
-async def get_entry(entry_id: int, svc: service.TimetableService = Depends(get_service)):
-    db_entry = await svc.get_entry_by_id(entry_id)
-    if not db_entry:
-        raise HTTPException(status_code=404, detail="Timetable entry not found")
-    return db_entry
+@router.get("/lass-timetabel/", response_model=list[schemas.ShowClassTimetable])
+def get_all(db: Session = Depends(get_db)):
+    return service.ClassTimetableService(db).get_all_timetables()
 
-@router.get("/", response_model=list[schemas.TimetableEntryResponse])
-async def list_entries(svc: service.TimetableService = Depends(get_service)):
-    return await svc.list_entries()
+@router.get("/lass-timetabel/{id}", response_model=schemas.ShowClassTimetable)
+def get_one(id: int, db: Session = Depends(get_db)):
+    timetable = service.ClassTimetableService(db).get_timetable(id)
+    if not timetable:
+        raise HTTPException(status_code=404, detail="Class Timetable not found")
+    return timetable
 
-@router.put("/{entry_id}", response_model=schemas.TimetableEntryResponse)
-async def update_entry(entry_id: int, update_data: schemas.TimetableEntryUpdate, svc: service.TimetableService = Depends(get_service)):
-    updated = await svc.update_entry(entry_id, update_data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Timetable entry not found")
-    return updated
+@router.put("/lass-timetabel/lass-timetabel/{id}", response_model=schemas.ShowClassTimetable)
+def update(id: int, request: schemas.UpdateClassTimetable, db: Session = Depends(get_db)):
+    timetable = service.ClassTimetableService(db).update_timetable(id, request)
+    if not timetable:
+        raise HTTPException(status_code=404, detail="Class Timetable not found")
+    return timetable
 
-@router.delete("/{entry_id}")
-async def delete_entry(entry_id: int, svc: service.TimetableService = Depends(get_service)):
-    deleted = await svc.delete_entry(entry_id)
+@router.delete("/lass-timetabel/{id}")
+def delete(id: int, db: Session = Depends(get_db)):
+    deleted = service.ClassTimetableService(db).delete_timetable(id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Timetable entry not found")
-    return {"detail": "Timetable entry deleted successfully"}
+        raise HTTPException(status_code=404, detail="Class Timetable not found")
+    return {"detail": "Deleted successfully"}

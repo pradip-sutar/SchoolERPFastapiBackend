@@ -1,15 +1,41 @@
 from pydantic import BaseModel
 from typing import Optional
-from datetime import date, time
+from datetime import date, datetime, time
 from enum import Enum
 
+############################ TimeTable ######################
 # Enum for timetable type
 class TimetableType(str, Enum):
     CLASS = "class"
     EXAM = "exam"
     ACTIVITY = "activity"
 
-# Schema for creating period slot
+class TimetableType(str, Enum):
+    CLASS = "class"
+    EXAM = "exam"
+    ACTIVITY = "activity"
+
+class TimeTableBase(BaseModel):
+    timetable_type: TimetableType
+    academic_year_id: int
+
+class TimeTableCreate(TimeTableBase):
+    pass
+
+class TimeTableUpdate(BaseModel):
+    timetable_type: Optional[TimetableType]
+    academic_year_id: Optional[int]
+
+class TimeTableOut(TimeTableBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+########################## period slot #################################
+
 class PeriodSlotCreate(BaseModel):
     start_time: time
     end_time: time
@@ -20,40 +46,27 @@ class PeriodSlotResponse(PeriodSlotCreate):
     class Config:
         from_attributes = True
 
-# Create Timetable Entry
-class TimetableEntryCreate(BaseModel):
-    timetable_type: TimetableType
-    date: date
-    period_slot_id: int
-    subject_id: Optional[int]
-    teacher_id: Optional[int]
-    section_id: Optional[int]
-    room_id: Optional[int]
-    description: Optional[str]
+############################## class TimeTable ########################
 
-# Update Timetable Entry
-class TimetableEntryUpdate(BaseModel):
-    timetable_type: Optional[TimetableType]
-    date: Optional[date]
-    period_slot_id: Optional[int]
-    subject_id: Optional[int]
-    teacher_id: Optional[int]
-    section_id: Optional[int]
-    room_id: Optional[int]
-    description: Optional[str]
+class ClassTimetableBase(BaseModel):
+    timetable_entry_id: int
+    class_id: int
+    section_id: int
+    period_id: int
+    teacher_id: int
+    subject_id: int
+    room_id: int
 
-# Response schema
-class TimetableEntryResponse(BaseModel):
+class CreateClassTimetable(ClassTimetableBase):
+    pass
+
+class UpdateClassTimetable(ClassTimetableBase):
+    pass
+
+class ShowClassTimetable(ClassTimetableBase):
     id: int
-    timetable_type: TimetableType
-    date: date
-    period_slot_id: int
-    subject_id: Optional[int]
-    teacher_id: Optional[int]
-    section_id: Optional[int]
-    room_id: Optional[int]
-    description: Optional[str]
+    created_at: datetime
+    updated_at: datetime
 
     class Config:
         from_attributes = True
-    

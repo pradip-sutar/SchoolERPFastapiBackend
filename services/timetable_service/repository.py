@@ -2,6 +2,47 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import update, delete
 from . import models, schemas
+from sqlalchemy.orm import Session
+
+######################## TimeTable ######################
+
+class TimeTableRepository:
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_all(self):
+        return self.db.query(models.TimeTable).all()
+
+    def get_by_id(self, timetable_id: int):
+        return self.db.query(models.TimeTable).filter(models.TimeTable.id == timetable_id).first()
+
+    def create(self, timetable: schemas.TimeTableCreate):
+        new_tt = models.TimeTable(**timetable.dict())
+        self.db.add(new_tt)
+        self.db.commit()
+        self.db.refresh(new_tt)
+        return new_tt
+
+    def update(self, timetable_id: int, timetable: schemas.TimeTableUpdate):
+        db_tt = self.get_by_id(timetable_id)
+        if not db_tt:
+            return None
+        for key, value in timetable.dict(exclude_unset=True).items():
+            setattr(db_tt, key, value)
+        self.db.commit()
+        self.db.refresh(db_tt)
+        return db_tt
+
+    def delete(self, timetable_id: int):
+        db_tt = self.get_by_id(timetable_id)
+        if not db_tt:
+            return None
+        self.db.delete(db_tt)
+        self.db.commit()
+        return db_tt
+
+##################### period slot #######################
 
 class PeriodSlotRepository:
     def __init__(self, db: AsyncSession):
@@ -42,44 +83,37 @@ class PeriodSlotRepository:
         self.db.commit()
         return slot
 
-class TimetableRepository:
-    def __init__(self, db: AsyncSession):
+########################### class TimeTabale ##########################
+
+class ClassTimetableRepository:
+    def __init__(self, db: Session):
         self.db = db
 
-    async def create_timetable_entry(self, entry: schemas.TimetableEntryCreate):
-        db_entry = models.TimetableEntry(**entry.dict())
-        self.db.add(db_entry)
+    def create(self, request: schemas.CreateClassTimetable):
+        timetable = models.ClassTimetable(**request.dict())
+        self.db.add(timetable)
         self.db.commit()
-        self.db.refresh(db_entry)
-        return db_entry
+        self.db.refresh(timetable)
+        return timetable
 
-    async def get_timetable_entry(self, entry_id: int):
-        result = self.db.execute(select(models.TimetableEntry).where(models.TimetableEntry.id == entry_id))
-        return result.scalar_one_or_none()
+    def get_all(self):
+        return self.db.query(models.ClassTimetable).all()
 
-    async def get_all_entries(self):
-        result = self.db.execute(select(models.TimetableEntry))
-        return result.scalars().all()
+    def get_by_id(self, timetable_id: int):
+        return self.db.query(models.ClassTimetable).filter(models.ClassTimetable.id == timetable_id).first()
 
-    async def update_timetable_entry(self, entry_id: int, update_data: schemas.TimetableEntryUpdate):
-        result = self.db.execute(select(models.TimetableEntry).where(models.TimetableEntry.id == entry_id))
-        db_entry = result.scalar_one_or_none()
-        if not db_entry:
-            return None
+    def update(self, timetable_id: int, request: schemas.UpdateClassTimetable):
+        timetable = self.get_by_id(timetable_id)
+        if timetable:
+            for key, value in request.dict().items():
+                setattr(timetable, key, value)
+            self.db.commit()
+            self.db.refresh(timetable)
+        return timetable
 
-        for key, value in update_data.dict(exclude_unset=True).items():
-            setattr(db_entry, key, value)
-
-        self.db.commit()
-        self.db.refresh(db_entry)
-        return db_entry
-
-    async def delete_timetable_entry(self, entry_id: int):
-        result = self.db.execute(select(models.TimetableEntry).where(models.TimetableEntry.id == entry_id))
-        db_entry = result.scalar_one_or_none()
-        if not db_entry:
-            return None
-
-        self.db.delete(db_entry)
-        self.db.commit()
-        return db_entry
+    def delete(self, timetable_id: int):
+        timetable = self.get_by_id(timetable_id)
+        if timetable:
+            self.db.delete(timetable)
+            self.db.commit()
+        return timetable

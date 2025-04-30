@@ -9,6 +9,9 @@ from services.purchase_service.routes import router as purchase_router
 from services.student_service.routes import router as students_router
 from services.teacher_service.routes import router as teacher_router
 from services.timetable_service.routes import router as timetable_router
+from services.syllabus_assignment_service.routes import router as syllabus_router
+import multiprocessing
+import uvicorn
 
 
 app = FastAPI(title="School ERP  2.0 FA")
@@ -24,3 +27,8 @@ app.include_router(purchase_router, prefix="/api/v2/purchase", tags=["Purchase"]
 app.include_router(students_router, prefix="/api/v2/students", tags=["Students"])
 app.include_router(teacher_router, prefix="/api/v2/teacher", tags=["Teacher"])
 app.include_router(timetable_router,prefix="/api/v2/time-table", tags=["Timetable"])
+app.include_router(syllabus_router,prefix="/api/v2/syllabus", tags=["Syllabus_Assignment"])
+
+if __name__ == "__main__":
+    multiprocessing.freeze_support()  # For Windows support
+    uvicorn.run(app, host="0.0.0.0", port=8000)

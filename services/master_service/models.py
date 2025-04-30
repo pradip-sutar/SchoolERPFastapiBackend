@@ -64,8 +64,8 @@ class ClassTable(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     stream = relationship("Stream", back_populates="classes")  # Add this to StreamModel too
-    # students = relationship("Student",back_populates="classes") 
     sections = relationship("Section", back_populates="class_info")
+    class_timetable = relationship("ClassTimetable",back_populates="class_info")
 
 ####################### Section #######################
 
@@ -82,8 +82,7 @@ class Section(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     class_info = relationship("ClassTable", back_populates="sections")
-    time_table = relationship("TimetableEntry", back_populates="sections")
-    timetable_entries = relationship("TimetableEntry", back_populates="sections")
+    class_timetable = relationship("ClassTimetable", back_populates="sections")
     
 ######################### Institute Profile Management #########################
 
@@ -119,7 +118,7 @@ class Infrastructure(Base):
     room_type = Column(String, nullable=False)
     capacity = Column(Integer, nullable=False)
 
-    timetable_entries = relationship("TimetableEntry",back_populates="room")
+    class_timetable = relationship("ClassTimetable",back_populates="room")
 
 ######################## Club Management #########################
 
@@ -192,9 +191,8 @@ class AcademicYear(Base):
     last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
    
-    # students = relationship("Student",back_populates="academic_years")
     syllabus = relationship("Syllabus", back_populates="academic_year")
-    # class_table = relationship("ClassTable", back_populates="academic_year")
+    timetables = relationship("TimeTable", back_populates="academic_year")
 
 ########################  Department  ###############################
 
@@ -237,3 +235,4 @@ class Syllabus(Base):
 
     academic_year = relationship("AcademicYear",back_populates="syllabus")
     course = relationship("Course", back_populates="syllabus")
+    syllabus_units = relationship("SyllabusUnit",back_populates="syllabus")
