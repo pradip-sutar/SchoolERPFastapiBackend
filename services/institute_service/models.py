@@ -80,3 +80,4 @@ class Subject(Base):
     department = relationship("Department",backref="subjects")
 
     class_timetable = relationship("ClassTimetable",back_populates="subject")
+    marks = relationship("Marks",back_populates="subject")

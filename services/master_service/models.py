@@ -119,6 +119,7 @@ class Infrastructure(Base):
     capacity = Column(Integer, nullable=False)
 
     class_timetable = relationship("ClassTimetable",back_populates="room")
+    invigilators =relationship("Invigilator",back_populates="room")
 
 ######################## Club Management #########################
 
@@ -161,6 +162,9 @@ class Event(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     event_approval = Column(String, default="Pending")  # Pending / Approved / Rejected
 
+    event_history =relationship("EventHistory", back_populates="event")
+    participants =relationship("EventParticipant",back_populates="event")
+
 ########################## Exam  ###############################
 
 class Exam(Base):
@@ -175,6 +179,11 @@ class Exam(Base):
     duration = Column(String, nullable=False)  # e.g. "2h 30m"
     mode = Column(String, nullable=False)      # e.g. Online, Offline
     total_mark = Column(Integer, nullable=False)
+
+    invigilators =relationship("Invigilator",back_populates="exam")
+    hall_tickets = relationship("HallTicket",back_populates="exam")
+    marks = relationship("Marks",back_populates="exam")
+    results = relationship("Result",back_populates="exam")
 
 ##########################  Academic_year  ###############################
 
@@ -193,6 +202,7 @@ class AcademicYear(Base):
    
     syllabus = relationship("Syllabus", back_populates="academic_year")
     timetables = relationship("TimeTable", back_populates="academic_year")
+    event_history = relationship("EventHistory", back_populates="academic_year")
 
 ########################  Department  ###############################
 

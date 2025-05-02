@@ -120,6 +120,9 @@ class Student(Base):
     scholarships = relationship("Scholarship", back_populates="students")
     parent = relationship("Parent", back_populates="students", uselist=False)
     memberships = relationship("ClubMembership", back_populates="students", lazy="joined")
+    hall_tickets = relationship("HallTicket",back_populates="students")
+    marks = relationship("Marks",back_populates="students")
+    results = relationship("Result",back_populates="students")
     
 ###################### scholarships  #######################
 
