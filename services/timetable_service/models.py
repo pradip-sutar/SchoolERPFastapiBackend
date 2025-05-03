@@ -33,6 +33,7 @@ class PeriodSlot(Base):
     end_time = Column(Time, nullable=False)
     
     class_timetables = relationship("ClassTimetable",back_populates="period_slot")
+    student_attendances = relationship("StudentAttendance", back_populates="period_slot")
 
 ################################# class TimeTable #################################
 

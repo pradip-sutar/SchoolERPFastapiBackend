@@ -38,6 +38,7 @@ class Teacher(Base):
 
     class_timetable = relationship("ClassTimetable",back_populates="teacher") 
     invigilators = relationship("Invigilator",back_populates="teacher")
+    student_attendances = relationship("StudentAttendance", back_populates="teacher")
 
 class NonTeachingStaff(Base):
     __tablename__ = "non_teaching_staff"

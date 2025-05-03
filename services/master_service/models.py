@@ -34,6 +34,7 @@ class Course(Base):
     # students = relationship("Student",back_populates="courses")
     streams = relationship("Stream", back_populates="course")
     syllabus = relationship("Syllabus", back_populates="course")
+    certificates = relationship("Certificate", back_populates="course")
 
 ########################### stream #########################
 

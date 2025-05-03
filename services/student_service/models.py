@@ -123,6 +123,10 @@ class Student(Base):
     hall_tickets = relationship("HallTicket",back_populates="students")
     marks = relationship("Marks",back_populates="students")
     results = relationship("Result",back_populates="students")
+    student_attendances = relationship("StudentAttendance", back_populates="students")
+    student_leave_requests = relationship("StudentLeaveRequest", back_populates="students")
+    certificates = relationship("Certificate", back_populates="students")
+    certificate_requests = relationship("CertificateRequest", back_populates="students")
     
 ###################### scholarships  #######################
 

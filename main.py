@@ -12,6 +12,8 @@ from services.timetable_service.routes import router as timetable_router
 from services.syllabus_assignment_service.routes import router as syllabus_router
 from services.event_service.routes import router as event_router
 from services.exam_service.routes import router as exam_router
+from services.attendance_leave_service.routes import router as attendance_router
+from services.certificate_service.routes import router as certificate_router
 import multiprocessing
 import uvicorn
 
@@ -32,6 +34,8 @@ app.include_router(timetable_router,prefix="/api/v2/time-table", tags=["Timetabl
 app.include_router(syllabus_router,prefix="/api/v2/syllabus", tags=["Syllabus_Assignment"])
 app.include_router(event_router,prefix="/api/v2/event", tags=["Events"])
 app.include_router(exam_router,prefix="/api/v2/exam", tags=["Exam"])
+app.include_router(attendance_router,prefix="/api/v2/attendance", tags=["Attendance_Leave"])
+app.include_router(certificate_router,prefix="/api/v2/certificate", tags=["Certificate"])
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()  # For Windows support
