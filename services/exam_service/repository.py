@@ -148,3 +148,40 @@ class ResultRepository:
         self.db.delete(result)
         self.db.commit()
         return True
+
+###################### question Bank ###############################
+
+class QuestionBankRepository:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_all(self):
+        return self.db.query(models.QuestionBank).all()
+
+    def get_by_id(self, question_id: int):
+        return self.db.query(models.QuestionBank).filter(models.QuestionBank.id == question_id).first()
+
+    def create(self, question: schemas.QuestionBankCreate):
+        db_question = models.QuestionBank(**question.dict())
+        self.db.add(db_question)
+        self.db.commit()
+        self.db.refresh(db_question)
+        return db_question
+
+    def update(self, question_id: int, question: schemas.QuestionBankUpdate):
+        db_question = self.db.query(models.QuestionBank).filter(models.QuestionBank.id == question_id).first()
+        if db_question:
+            for key, value in question.dict(exclude_unset=True).items():
+                setattr(db_question, key, value)
+            self.db.commit()
+            self.db.refresh(db_question)
+            return db_question
+        return None
+
+    def delete(self, question_id: int):
+        db_question = self.db.query(models.QuestionBank).filter(models.QuestionBank.id == question_id).first()
+        if db_question:
+            self.db.delete(db_question)
+            self.db.commit()
+            return db_question
+        return None

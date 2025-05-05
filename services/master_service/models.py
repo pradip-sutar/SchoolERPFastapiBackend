@@ -50,7 +50,7 @@ class Stream(Base):
 
     classes = relationship("ClassTable", back_populates="stream", cascade="all, delete")
     course = relationship("Course", back_populates="streams")
-    # students = relationship("Student", back_populates="streams")
+    fee_collections = relationship("FeeCollection", back_populates="stream")
 
 #################### class #################
 
@@ -204,6 +204,7 @@ class AcademicYear(Base):
     syllabus = relationship("Syllabus", back_populates="academic_year")
     timetables = relationship("TimeTable", back_populates="academic_year")
     event_history = relationship("EventHistory", back_populates="academic_year")
+    fee_collections = relationship("FeeCollection", back_populates="academic_year")
 
 ########################  Department  ###############################
 

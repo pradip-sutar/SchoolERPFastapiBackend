@@ -85,3 +85,24 @@ class ResultService:
 
     def delete_result(self, result_id: int) -> bool:
         return self.repo.delete_result(result_id)
+
+###################### question Bank ###############################
+
+class QuestionBankService:
+    def __init__(self, db: Session):
+        self.repository = repository.QuestionBankRepository(db)
+
+    def get_all_questions(self):
+        return self.repository.get_all()
+
+    def get_question_by_id(self, question_id: int):
+        return self.repository.get_by_id(question_id)
+
+    def create_question(self, question_create: schemas.QuestionBankCreate):
+        return self.repository.create(question_create)
+
+    def update_question(self, question_id: int, question_update: schemas.QuestionBankUpdate):
+        return self.repository.update(question_id, question_update)
+
+    def delete_question(self, question_id: int):
+        return self.repository.delete(question_id)

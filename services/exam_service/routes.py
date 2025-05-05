@@ -129,3 +129,35 @@ def delete_result(result_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="Result not found")
     return {"detail": "Result deleted successfully"}
+
+######################################## question Bank ###############################
+
+
+@router.post("/question-bank/", response_model=schemas.QuestionBank)
+def create_question(data: schemas.QuestionBankCreate, db: Session = Depends(get_db)):
+    return service.QuestionBankService(db).create_question(data)
+
+@router.get("/question-bank/", response_model=List[schemas.QuestionBank])
+def get_all_questions(db: Session = Depends(get_db)):
+    return service.QuestionBankService(db).get_all_questions()
+
+@router.get("/question-bank/{question_id}", response_model=schemas.QuestionBank)
+def get_question_by_id(question_id: int, db: Session = Depends(get_db)):
+    question = service.QuestionBankService(db).get_question_by_id(question_id)
+    if not question:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return question
+
+@router.put("/question-bank/{question_id}", response_model=schemas.QuestionBank)
+def update_question(question_id: int, data: schemas.QuestionBankUpdate, db: Session = Depends(get_db)):
+    updated = service.QuestionBankService(db).update_question(question_id, data)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return updated
+
+@router.delete("/question-bank/{question_id}")
+def delete_question(question_id: int, db: Session = Depends(get_db)):
+    deleted = service.QuestionBankService(db).delete_question(question_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return {"detail": "Question deleted successfully"}

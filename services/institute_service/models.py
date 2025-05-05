@@ -82,3 +82,4 @@ class Subject(Base):
     class_timetable = relationship("ClassTimetable",back_populates="subject")
     marks = relationship("Marks",back_populates="subject")
     student_attendances = relationship("StudentAttendance",back_populates="subject")
+    questions = relationship("QuestionBank",back_populates="subject")

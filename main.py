@@ -14,6 +14,8 @@ from services.event_service.routes import router as event_router
 from services.exam_service.routes import router as exam_router
 from services.attendance_leave_service.routes import router as attendance_router
 from services.certificate_service.routes import router as certificate_router
+from services.report_service.routes import router as report_router
+from services.fee_service.routes import router as fee_router
 import multiprocessing
 import uvicorn
 
@@ -36,6 +38,8 @@ app.include_router(event_router,prefix="/api/v2/event", tags=["Events"])
 app.include_router(exam_router,prefix="/api/v2/exam", tags=["Exam"])
 app.include_router(attendance_router,prefix="/api/v2/attendance", tags=["Attendance_Leave"])
 app.include_router(certificate_router,prefix="/api/v2/certificate", tags=["Certificate"])
+app.include_router(report_router,prefix="/api/v2/report", tags=["Attendance-Reports"])
+app.include_router(fee_router,prefix="/api/v2/fee", tags=["Fee-Types"])
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()  # For Windows support

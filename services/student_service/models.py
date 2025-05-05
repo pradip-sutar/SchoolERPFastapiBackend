@@ -127,6 +127,7 @@ class Student(Base):
     student_leave_requests = relationship("StudentLeaveRequest", back_populates="students")
     certificates = relationship("Certificate", back_populates="students")
     certificate_requests = relationship("CertificateRequest", back_populates="students")
+    fee_collections = relationship("FeeCollection", back_populates="students")
     
 ###################### scholarships  #######################
 

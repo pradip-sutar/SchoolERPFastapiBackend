@@ -100,3 +100,30 @@ class ResultOut(ResultBase):
 
     class Config:
         from_attributes = True
+
+################################# question Bank ###############################
+
+
+class QuestionBankBase(BaseModel):
+    question_text: str
+    question_type: str
+    difficulty_level: str
+    correct_answer: str
+    options: Optional[str] = None  # Options in JSON or comma-separated string format
+    answer_explanation: Optional[str] = None
+    subject_id: Optional[int] = None
+    teacher_id: Optional[int] = None
+    exam_type: Optional[str] = None
+
+class QuestionBankCreate(QuestionBankBase):
+    pass
+
+class QuestionBankUpdate(QuestionBankBase):
+    pass
+
+class QuestionBank(QuestionBankBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    class Config:
+        from_attributes = True
