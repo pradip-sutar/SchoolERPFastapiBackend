@@ -2,6 +2,8 @@ from pydantic import BaseModel,EmailStr
 from typing import Optional
 from datetime import date
 
+################################# institute_staff ################################
+
 class InstituteStaffBase(BaseModel):
     name: str
     designation_id: int
@@ -16,7 +18,6 @@ class InstituteStaffOut(InstituteStaffBase):
         from_attributes = True
         
 ################################ institute_profile ################################
-
 
 class InstituteProfileBase(BaseModel):
     name: str
@@ -45,7 +46,6 @@ class InstituteProfileOut(InstituteProfileBase):
 
 ################################ COMMITTEE ################################
 
-
 class CommitteeBase(BaseModel):
     name: str
     category: str
@@ -65,7 +65,6 @@ class CommitteeOut(CommitteeBase):
 
 ################################ committee_members ################################
 
-
 class CommitteeMemberBase(BaseModel):
     role: str
     committee_id: int
@@ -80,7 +79,6 @@ class CommitteeMember(CommitteeMemberBase):
         from_attributes = True
 
 ############################### principal ################################
-
 
 class PrincipalBase(BaseModel):
     name: str
@@ -103,7 +101,6 @@ class PrincipalOut(PrincipalBase):
         from_attributes = True
 
 ################################ subjects ################################
-
 
 class SubjectBase(BaseModel):
     name: str

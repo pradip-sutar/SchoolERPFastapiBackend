@@ -1,18 +1,20 @@
-from pydantic import BaseModel,EmailStr, HttpUrl
+from pydantic import BaseModel,EmailStr
 from datetime import datetime,date
 from .enums import StreamEnum
 from typing import Optional ,Literal ,Dict
-from typing import List
 from datetime import date, time
-import json
 
 ##################### vehicle #########################
+
 class VehicleBase(BaseModel):
     vehicle_regd_no: str
     vehicle_no: str
     seating_capacity: int
 
 class VehicleCreate(VehicleBase):
+    pass
+
+class VehicleUpdate(VehicleBase):
     pass
 
 class VehicleOut(VehicleBase):
@@ -68,6 +70,7 @@ class StreamOut(StreamBase):
         from_attributes = True
 
 #################### class #################
+
 class ClassBase(BaseModel):
     stream_id: int
     class_name: str
@@ -89,19 +92,17 @@ class ClassOut(ClassBase):
 
     class Config:
         from_attributes = True
-####################### Section #######################
 
+####################### Section #######################
 
 class SectionCreate(BaseModel):
     section_name: str
     class_id: int
     student_strength: Optional[int] = 0
 
-
 class SectionUpdate(BaseModel):
     section_name: Optional[str]
     student_strength: Optional[int]
-
 
 class SectionOut(BaseModel):
     id: int
@@ -116,7 +117,6 @@ class SectionOut(BaseModel):
 
 ######################### Institute Profile Management #########################
  
-
 class InstituteProfileBase(BaseModel):
     name: str
     address: str
@@ -211,8 +211,8 @@ class HolidayOut(HolidayBase):
 
     class Config:
         from_attributes = True
+        
 ####################  EVENTS   ##########################
-
 
 class EventBase(BaseModel):
     event_type: str
@@ -264,7 +264,6 @@ class ExamOut(ExamBase):
 
 ############################# Academic Year #############################
 
-
 class AcademicYearBase(BaseModel):
     academic_year: str
     start_date: date
@@ -289,7 +288,6 @@ class AcademicYearOut(AcademicYearBase):
 
 ############################ department #############################
 
-
 class DepartmentBase(BaseModel):
     department_type: Literal["Academic", "Administrative", "Support"]
     department_name: str
@@ -309,9 +307,7 @@ class DepartmentOut(DepartmentBase):
     class Config:
         from_attributes = True
 
-
 ############################ designation #############################
-
 
 class DesignationBase(BaseModel):
     designation_type: str
@@ -333,7 +329,6 @@ class DesignationOut(DesignationBase):
         from_attributes = True
 
 ############################ sylabus #############################
-
 
 class SyllabusBase(BaseModel):
     academic_year_id: int

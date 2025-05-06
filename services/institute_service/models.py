@@ -44,7 +44,6 @@ class Committee(Base):
 
 ################################ committee_members ###############################
 
-
 class CommitteeMember(Base):
     __tablename__ = "committee_members"
     id = Column(Integer, primary_key=True, index=True)
@@ -54,7 +53,6 @@ class CommitteeMember(Base):
     committee = relationship("Committee",backref="committee_members")
 
 ############################## principal ###############################
-
 
 class Principal(Base):
     __tablename__ = "principals"

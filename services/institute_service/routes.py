@@ -1,173 +1,155 @@
-from fastapi import APIRouter, Depends ,HTTPException
+from fastapi import APIRouter, Depends ,HTTPException,status
 from sqlalchemy.orm import Session
 from db.database import get_db
-from . import crud, schemas
-
+from . import schemas,service,crud
 router = APIRouter(tags=["Institute"])
 
-@router.post("/staff/", response_model=schemas.InstituteStaffOut)
-def create_staff(staff: schemas.InstituteStaffCreate, db: Session = Depends(get_db)):
-    return crud.create_institute_staff(db, staff)
+################################# institute_staff ###############################
+
+def get_service(db: Session = Depends(get_db)) -> service.InstituteStaffService:
+    return service.InstituteStaffService(db)
 
 @router.get("/staff/", response_model=list[schemas.InstituteStaffOut])
-def get_staff(db: Session = Depends(get_db)):
-    return crud.get_all_staff(db)
+def read_all(service: service.InstituteStaffService = Depends(get_service)):
+    return service.get_all_staff()
+
+@router.get("/staff/{staff_id}", response_model=schemas.InstituteStaffOut)
+def read_one(staff_id: int, service: service.InstituteStaffService = Depends(get_service)):
+    return service.get_staff(staff_id)
+
+@router.post("/staff/", response_model=schemas.InstituteStaffOut, status_code=status.HTTP_201_CREATED)
+def create(data: schemas.InstituteStaffCreate, service: service.InstituteStaffService = Depends(get_service)):
+    return service.create_staff(data)
+
+@router.put("/staff/{staff_id}", response_model=schemas.InstituteStaffOut)
+def update(staff_id: int, data: schemas.InstituteStaffCreate, service: service.InstituteStaffService = Depends(get_service)):
+    return service.update_staff(staff_id, data)
+
+@router.delete("/staff/{staff_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(staff_id: int, service: service.InstituteStaffService = Depends(get_service)):
+    service.delete_staff(staff_id)
 
 ################################ institute_profile ###############################
 
-
-@router.post("/institute_profile/", response_model=schemas.InstituteProfileOut)
-def create_institute_profile(data: schemas.InstituteProfileCreate, db: Session = Depends(get_db)):
-    return crud.create_institute(db, data)
-
-@router.get("/institute_profile/{institute_id}", response_model=schemas.InstituteProfileOut)
-def read_institute_profile(institute_id: int, db: Session = Depends(get_db)):
-    inst = crud.get_institute(db, institute_id)
-    if not inst:
-        raise HTTPException(status_code=404, detail="Institute not found")
-    return inst
+def get_service(db: Session = Depends(get_db)) -> service.InstituteProfileService:
+    return service.InstituteProfileService(db)
 
 @router.get("/institute_profile/", response_model=list[schemas.InstituteProfileOut])
-def read_all_institutes(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_institutes(db, skip, limit)
+def get_profiles(service: service.InstituteProfileService = Depends(get_service)):
+    return service.get_all_profiles()
 
-@router.put("/institute_profile/{institute_id}", response_model=schemas.InstituteProfileOut)
-def update_institute_profile(institute_id: int, data: schemas.InstituteProfileUpdate, db: Session = Depends(get_db)):
-    inst = crud.update_institute(db, institute_id, data)
-    if not inst:
-        raise HTTPException(status_code=404, detail="Institute not found")
-    return inst
+@router.get("/institute_profile/{profile_id}", response_model=schemas.InstituteProfileOut)
+def get_profile(profile_id: int, service: service.InstituteProfileService = Depends(get_service)):
+    return service.get_profile(profile_id)
 
-@router.delete("/institute_profile/{institute_id}")
-def delete_institute_profile(institute_id: int, db: Session = Depends(get_db)):
-    inst = crud.delete_institute(db, institute_id)
-    if not inst:
-        raise HTTPException(status_code=404, detail="Institute not found")
-    return {"detail": "Institute deleted"}
+@router.post("/institute_profile/", response_model=schemas.InstituteProfileOut, status_code=status.HTTP_201_CREATED)
+def create_profile(data: schemas.InstituteProfileCreate, service: service.InstituteProfileService = Depends(get_service)):
+    return service.create_profile(data)
+
+@router.put("/institute_profile/{profile_id}", response_model=schemas.InstituteProfileOut)
+def update_profile(profile_id: int, data: schemas.InstituteProfileUpdate, service: service.InstituteProfileService = Depends(get_service)):
+    return service.update_profile(profile_id, data)
+
+@router.delete("/institute_profile/{profile_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_profile(profile_id: int, service: service.InstituteProfileService = Depends(get_service)):
+    service.delete_profile(profile_id)
 
 ################################## committee ###############################
 
-@router.post("/committee/", response_model=schemas.CommitteeOut)
-def create_committee(committee: schemas.CommitteeCreate, db: Session = Depends(get_db)):
-    return crud.create_committee(db, committee)
+def get_service(db: Session = Depends(get_db)) -> service.CommitteeService:
+    return service.CommitteeService(db)
 
 @router.get("/committee/", response_model=list[schemas.CommitteeOut])
-def read_committees(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return crud.get_committees(db, skip=skip, limit=limit)
+def list_committees(service: service.CommitteeService = Depends(get_service)):
+    return service.get_all_committees()
 
 @router.get("/committee/{committee_id}", response_model=schemas.CommitteeOut)
-def read_committee(committee_id: int, db: Session = Depends(get_db)):
-    db_committee = crud.get_committee(db, committee_id)
-    if not db_committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
-    return db_committee
+def get_committee(committee_id: int, service: service.CommitteeService = Depends(get_service)):
+    return service.get_committee(committee_id)
+
+@router.post("/committee/", response_model=schemas.CommitteeOut, status_code=status.HTTP_201_CREATED)
+def create_committee(data: schemas.CommitteeCreate, service: service.CommitteeService = Depends(get_service)):
+    return service.create_committee(data)
 
 @router.put("/committee/{committee_id}", response_model=schemas.CommitteeOut)
-def update_committee(committee_id: int, committee: schemas.CommitteeUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_committee(db, committee_id, committee)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Committee not found")
-    return updated
+def update_committee(committee_id: int, data: schemas.CommitteeUpdate, service: service.CommitteeService = Depends(get_service)):
+    return service.update_committee(committee_id, data)
 
-@router.delete("/committee/{committee_id}")
-def delete_committee(committee_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_committee(db, committee_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Committee not found")
-    return {"detail": "Committee deleted"}
+@router.delete("/committee/{committee_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_committee(committee_id: int, service: service.CommitteeService = Depends(get_service)):
+    service.delete_committee(committee_id)
 
 ######################################### committee_members ###############################
 
-
-@router.post("/committee_member/", response_model=schemas.CommitteeMember)
-def create_member(member: schemas.CommitteeMemberCreate, db: Session = Depends(get_db)):
-    return crud.create_committee_member(db, member)
+def get_service(db: Session = Depends(get_db)) -> service.CommitteeMemberService:
+    return service.CommitteeMemberService(db)
 
 @router.get("/committee_member/", response_model=list[schemas.CommitteeMember])
-def list_members(db: Session = Depends(get_db)):
-    return crud.get_committee_members(db)
+def list_members(service: service.CommitteeMemberService = Depends(get_service)):
+    return service.get_all_members()
 
 @router.get("/committee_member/{member_id}", response_model=schemas.CommitteeMember)
-def get_member(member_id: int, db: Session = Depends(get_db)):
-    member = crud.get_committee_member(db, member_id)
-    if not member:
-        raise HTTPException(status_code=404, detail="Member not found")
-    return member
+def get_member(member_id: int, service: service.CommitteeMemberService = Depends(get_service)):
+    return service.get_member(member_id)
+
+@router.post("/committee_member/", response_model=schemas.CommitteeMember, status_code=status.HTTP_201_CREATED)
+def create_member(data: schemas.CommitteeMemberCreate, service: service.CommitteeMemberService = Depends(get_service)):
+    return service.create_member(data)
 
 @router.put("/committee_member/{member_id}", response_model=schemas.CommitteeMember)
-def update_member(member_id: int, member: schemas.CommitteeMemberCreate, db: Session = Depends(get_db)):
-    updated = crud.update_committee_member(db, member_id, member)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Member not found")
-    return updated
+def update_member(member_id: int, data: schemas.CommitteeMemberCreate, service: service.CommitteeMemberService = Depends(get_service)):
+    return service.update_member(member_id, data)
 
-@router.delete("/committee_member/{member_id}")
-def delete_member(member_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_committee_member(db, member_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Member not found")
-    return {"detail": "Member deleted"}
+@router.delete("/committee_member/{member_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_member(member_id: int, service: service.CommitteeMemberService = Depends(get_service)):
+    service.delete_member(member_id)
 
 ######################################### principal ###############################
 
-
-@router.post("/principal/", response_model=schemas.PrincipalOut)
-def create_principal(principal: schemas.PrincipalCreate, db: Session = Depends(get_db)):
-    return crud.create_principal(db, principal)
-
-@router.get("/principal/{principal_id}", response_model=schemas.PrincipalOut)
-def read_principal(principal_id: int, db: Session = Depends(get_db)):
-    db_principal = crud.get_principal(db, principal_id)
-    if db_principal is None:
-        raise HTTPException(status_code=404, detail="Principal not found")
-    return db_principal
+def get_service(db: Session = Depends(get_db)) -> service.PrincipalService:
+    return service.PrincipalService(db)
 
 @router.get("/principal/", response_model=list[schemas.PrincipalOut])
-def read_all_principals(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_principals(db, skip, limit)
+def list_principals(service: service.PrincipalService = Depends(get_service)):
+    return service.get_all()
+
+@router.get("/principal/{principal_id}", response_model=schemas.PrincipalOut)
+def get_principal(principal_id: int, service: service.PrincipalService = Depends(get_service)):
+    return service.get_one(principal_id)
+
+@router.post("/principal/", response_model=schemas.PrincipalOut, status_code=status.HTTP_201_CREATED)
+def create_principal(data: schemas.PrincipalCreate, service: service.PrincipalService = Depends(get_service)):
+    return service.create(data)
 
 @router.put("/principal/{principal_id}", response_model=schemas.PrincipalOut)
-def update_principal(principal_id: int, updates: schemas.PrincipalUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_principal(db, principal_id, updates)
-    if updated is None:
-        raise HTTPException(status_code=404, detail="Principal not found")
-    return updated
+def update_principal(principal_id: int, data: schemas.PrincipalUpdate, service: service.PrincipalService = Depends(get_service)):
+    return service.update(principal_id, data)
 
-@router.delete("/principal/{principal_id}", response_model=schemas.PrincipalOut)
-def delete_principal(principal_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_principal(db, principal_id)
-    if deleted is None:
-        raise HTTPException(status_code=404, detail="Principal not found")
-    return deleted
+@router.delete("/principal/{principal_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_principal(principal_id: int, service: service.PrincipalService = Depends(get_service)):
+    service.delete(principal_id)
 
 ############################## subjects ###############################
 
-
-@router.post("/subject/", response_model=schemas.SubjectOut)
-def create_subject(subject: schemas.SubjectCreate, db: Session = Depends(get_db)):
-    return crud.create_subject(db, subject)
-
-@router.get("/subject/{subject_id}", response_model=schemas.SubjectOut)
-def read_subject(subject_id: int, db: Session = Depends(get_db)):
-    subject = crud.get_subject(db, subject_id)
-    if not subject:
-        raise HTTPException(status_code=404, detail="Subject not found")
-    return subject
+def get_subject_service(db: Session = Depends(get_db)) -> service.SubjectService:
+    return service.SubjectService(db)
 
 @router.get("/subject/", response_model=list[schemas.SubjectOut])
-def read_all_subjects(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_subjects(db, skip, limit)
+def list_subjects(service: service.SubjectService = Depends(get_subject_service)):
+    return service.get_all()
+
+@router.get("/subject/{subject_id}", response_model=schemas.SubjectOut)
+def get_subject(subject_id: int, service: service.SubjectService = Depends(get_subject_service)):
+    return service.get_one(subject_id)
+
+@router.post("/subject/", response_model=schemas.SubjectOut, status_code=status.HTTP_201_CREATED)
+def create_subject(subject: schemas.SubjectCreate, service: service.SubjectService = Depends(get_subject_service)):
+    return service.create(subject)
 
 @router.put("/subject/{subject_id}", response_model=schemas.SubjectOut)
-def update_subject(subject_id: int, subject_data: schemas.SubjectUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_subject(db, subject_id, subject_data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Subject not found")
-    return updated
+def update_subject(subject_id: int, subject: schemas.SubjectUpdate, service: service.SubjectService = Depends(get_subject_service)):
+    return service.update(subject_id, subject)
 
-@router.delete("/subject/{subject_id}", response_model=schemas.SubjectOut)
-def delete_subject(subject_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_subject(db, subject_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Subject not found")
-    return deleted
+@router.delete("/subject/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_subject(subject_id: int, service: service.SubjectService = Depends(get_subject_service)):
+    service.delete(subject_id)

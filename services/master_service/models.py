@@ -30,8 +30,6 @@ class Course(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-
-    # students = relationship("Student",back_populates="courses")
     streams = relationship("Stream", back_populates="course")
     syllabus = relationship("Syllabus", back_populates="course")
     certificates = relationship("Certificate", back_populates="course")
@@ -69,7 +67,6 @@ class ClassTable(Base):
     class_timetable = relationship("ClassTimetable",back_populates="class_info")
 
 ####################### Section #######################
-
 
 class Section(Base):
     __tablename__ = "sections"
