@@ -24,7 +24,6 @@ class PurchaseOrder(Base):
 
 ############################ assets ###############################
 
-
 class Asset(Base):
     __tablename__ = "assets"
 

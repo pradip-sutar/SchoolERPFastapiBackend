@@ -1,109 +1,113 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException,status
 from sqlalchemy.orm import Session
 from db.database import get_db
-from . import crud, schemas
-from . import models
-from sqlalchemy.orm import joinedload
+from . import schemas, service
 from typing import List
 
 router = APIRouter(tags=["Students"])
 
+########################### Student  #######################
 
-@router.post("/students/", response_model=schemas.StudentOut)
+@router.post("/students/", response_model=schemas.StudentOut, status_code=status.HTTP_201_CREATED)
 def create_student(student: schemas.StudentCreate, db: Session = Depends(get_db)):
-    return crud.create_student(db, student)
-
+    return service.StudentService(db).create_student(student)
 
 @router.get("/students/{admission_no}", response_model=schemas.StudentOut)
-def get_student(admission_no: int, db: Session = Depends(get_db)):
-    return crud.get_student(db, admission_no)
+def read_student(admission_no: int, db: Session = Depends(get_db)):
+    student = service.StudentService(db).get_student(admission_no)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return student
 
+@router.get("/students/", response_model=List[schemas.StudentOut])
+def read_students(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    return service.StudentService(db).get_all_students(skip, limit)
 
-@router.get("/students/", response_model=list[schemas.StudentOut])
-def get_all_students(db: Session = Depends(get_db)):
-    return crud.get_all_students(db)
+@router.put("/students/{admission_no}", response_model=schemas.StudentOut)
+def update_student(admission_no: int, student: schemas.StudentCreate, db: Session = Depends(get_db)):
+    updated = service.StudentService(db).update_student(admission_no, student)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return updated
 
-
-@router.delete("/students/{admission_no}")
+@router.delete("/students/{admission_no}", response_model=schemas.StudentOut)
 def delete_student(admission_no: int, db: Session = Depends(get_db)):
-    return crud.delete_student(db, admission_no)
+    deleted = service.StudentService(db).delete_student(admission_no)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return deleted
 
 ######################## Scholarship  #######################
 
-@router.post("/scholarship/", response_model=schemas.ScholarshipOut)
-def create_scholarship(data: schemas.ScholarshipCreate, db: Session = Depends(get_db)):
-    # Check if student exists
-    student = db.query(models.Student).filter(models.Student.admission_no == data.admission_no).first()
-    if not student:
-        raise HTTPException(status_code=400, detail="Enter valid admission_no. Student does not exist.")
+def get_service(db: Session = Depends(get_db)) -> service.ScholarshipService:
+    return service.ScholarshipService(db)
 
-    return crud.create_scholarship(db, data)
+@router.get("/scholarship/", response_model=List[schemas.ScholarshipOut])
+def list_all(service: service.ScholarshipService = Depends(get_service)):
+    return service.get_all()
 
-@router.get("/scholarship/", response_model=list[schemas.ScholarshipOut])
-def read_scholarships(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_scholarships(db, skip, limit)
+@router.get("/scholarship/{id}", response_model=schemas.ScholarshipOut)
+def get_one(id: int, service: service.ScholarshipService = Depends(get_service)):
+    return service.get_one(id)
 
-@router.get("/scholarship/{scholarship_id}", response_model=schemas.ScholarshipOut)
-def read_scholarship(scholarship_id: int, db: Session = Depends(get_db)):
-    result = crud.get_scholarship(db, scholarship_id)
-    if not result:
-        raise HTTPException(status_code=404, detail="Scholarship not found")
-    return result
+@router.post("/scholarship/", response_model=schemas.ScholarshipOut, status_code=status.HTTP_201_CREATED)
+def create(data: schemas.ScholarshipCreate, service: service.ScholarshipService = Depends(get_service)):
+    return service.create(data)
 
-@router.put("/scholarship/{scholarship_id}", response_model=schemas.ScholarshipOut)
-def update_scholarship(scholarship_id: int, data: schemas.ScholarshipUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_scholarship(db, scholarship_id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Scholarship not found")
-    return updated
+@router.put("/scholarship/scholarship/{id}", response_model=schemas.ScholarshipOut)
+def update(id: int, data: schemas.ScholarshipUpdate, service: service.ScholarshipService = Depends(get_service)):
+    return service.update(id, data)
 
-@router.delete("/scholarship/{scholarship_id}")
-def delete_scholarship(scholarship_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_scholarship(db, scholarship_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Scholarship not found")
-    return {"detail": "Scholarship deleted"}
+@router.delete("/scholarship/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(id: int, service: service.ScholarshipService = Depends(get_service)):
+    service.delete(id)
 
 ######################### Parent  #######################
 
-@router.post("/parents/", response_model=schemas.ParentOut)
-def create_parent_route(parent: schemas.ParentCreate, db: Session = Depends(get_db)):
-    return crud.create_parent(db, parent)
+def get_service(db: Session = Depends(get_db)) -> service.ParentService:
+    return service.ParentService(db)
 
-@router.get("/parents/", response_model=List[schemas.ParentOut])
-def get_all_parents_route(db: Session = Depends(get_db)):
-    return crud.get_all_parents(db)
+@router.get("/parent/", response_model=List[schemas.ParentOut])
+def list_all(service: service.ParentService = Depends(get_service)):
+    return service.get_all()
 
-@router.get("/parents/{parent_id}", response_model=schemas.ParentOut)
-def get_parent_by_id_route(parent_id: int, db: Session = Depends(get_db)):
-    return crud.get_parent_by_id(db, parent_id)
+@router.get("/parent/{id}", response_model=schemas.ParentOut)
+def get_one(id: int, service: service.ParentService = Depends(get_service)):
+    return service.get_one(id)
 
-@router.put("/parents/{parent_id}", response_model=schemas.ParentOut)
-def update_parent_route(parent_id: int, update_data: schemas.ParentUpdate, db: Session = Depends(get_db)):
-    return crud.update_parent(db, parent_id, update_data)
+@router.post("/parent/", response_model=schemas.ParentOut, status_code=status.HTTP_201_CREATED)
+def create(data: schemas.ParentCreate, service: service.ParentService = Depends(get_service)):
+    return service.create(data)
 
-@router.delete("/parents/{parent_id}")
-def delete_parent_route(parent_id: int, db: Session = Depends(get_db)):
-    return crud.delete_parent(db, parent_id)
+@router.put("/parent/{id}", response_model=schemas.ParentOut)
+def update(id: int, data: schemas.ParentUpdate, service: service.ParentService = Depends(get_service)):
+    return service.update(id, data)
+
+@router.delete("/parent/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(id: int, service: service.ParentService = Depends(get_service)):
+    service.delete(id)
 
 ########################## Club Memberships  #######################
 
-@router.post("/club_members/", response_model=schemas.ClubMembershipOut)
-def create_club_membership(data: schemas.ClubMembershipCreate, db: Session = Depends(get_db)):
-    return crud.create_membership(db, data)
+def get_service(db: Session = Depends(get_db)) -> service.ClubMembershipService:
+    return service.ClubMembershipService(db)
 
-@router.get("/club_members/", response_model=List[schemas.ClubMembershipOut])
-def get_all_club_memberships(db: Session = Depends(get_db)):
-    return crud.get_all_memberships(db)
+@router.get("/club-membership/", response_model=List[schemas.ClubMembershipOut])
+def list_all(service: service.ClubMembershipService = Depends(get_service)):
+    return service.get_all()
 
-@router.get("/club_members/{membership_id}", response_model=schemas.ClubMembershipOut)
-def get_club_membership(membership_id: int, db: Session = Depends(get_db)):
-    return crud.get_membership(db, membership_id)
+@router.get("/club-membership/{id}", response_model=schemas.ClubMembershipOut)
+def get_one(id: int, service: service.ClubMembershipService = Depends(get_service)):
+    return service.get_one(id)
 
-@router.put("/club_members/{membership_id}", response_model=schemas.ClubMembershipOut)
-def update_club_membership(membership_id: int, updates: schemas.ClubMembershipUpdate, db: Session = Depends(get_db)):
-    return crud.update_membership(db, membership_id, updates)
+@router.post("/club-membership/", response_model=schemas.ClubMembershipOut, status_code=status.HTTP_201_CREATED)
+def create(data: schemas.ClubMembershipCreate, service: service.ClubMembershipService = Depends(get_service)):
+    return service.create(data)
 
-@router.delete("/club_members/{membership_id}")
-def delete_club_membership(membership_id: int, db: Session = Depends(get_db)):
-    return crud.delete_membership(db, membership_id)
+@router.put("/club-membership/{id}", response_model=schemas.ClubMembershipOut)
+def update(id: int, data: schemas.ClubMembershipUpdate, service: service.ClubMembershipService = Depends(get_service)):
+    return service.update(id, data)
+
+@router.delete("/club-membership/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(id: int, service: service.ClubMembershipService = Depends(get_service)):
+    service.delete(id)

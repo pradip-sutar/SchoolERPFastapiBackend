@@ -5,6 +5,7 @@ from enum import Enum
 from services.master_service.schemas import ClubDetails
 from .models import GenderEnum, CasteEnum, ReligionEnum, BloodGroupEnum, AcademicYearEnum, CourseEnum, StreamEnum, ClassEnum, SectionEnum
 
+############################ Student  #######################
 
 class StudentBase(BaseModel):
     registration_id: str
@@ -37,10 +38,8 @@ class StudentBase(BaseModel):
     hostel_alounces: Optional[bool]
     tc_date: Optional[date]
 
-
 class StudentCreate(StudentBase):
     pass
-
 
 class StudentOut(StudentBase):
     admission_no: int
@@ -49,7 +48,6 @@ class StudentOut(StudentBase):
         from_attributes = True
 
 ##################### Scholarship  #######################
-
 
 class ScholarshipBase(BaseModel):
     admission_no: int
@@ -62,14 +60,11 @@ class ScholarshipBase(BaseModel):
     approval: Optional[str]
     category: Optional[str]
 
-
 class ScholarshipCreate(ScholarshipBase):
     pass
 
-
 class ScholarshipUpdate(ScholarshipBase):
     pass
-
 
 class ScholarshipOut(ScholarshipBase):
     id: int
@@ -78,8 +73,6 @@ class ScholarshipOut(ScholarshipBase):
         from_attributes = True
 
 ################# Parent  #######################
-
-
 
 class ParentBase(BaseModel):
     admission_no: int
@@ -93,10 +86,8 @@ class ParentBase(BaseModel):
     father_aadhar_no: Optional[str] = None
     contact_no: Optional[str] = None
 
-
 class ParentCreate(ParentBase):
     pass
-
 
 class ParentUpdate(BaseModel):
     mother_name: Optional[str] = None
@@ -108,7 +99,6 @@ class ParentUpdate(BaseModel):
     father_occupation: Optional[str] = None
     father_aadhar_no: Optional[str] = None
     contact_no: Optional[str] = None
-
 
 class ParentOut(ParentBase):
     id: int

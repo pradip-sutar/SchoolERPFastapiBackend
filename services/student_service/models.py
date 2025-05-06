@@ -11,12 +11,10 @@ class AcademicYearEnum(str, enum.Enum):
     y_2024_2025 = "2024-2025"
     y_2025_2026 = "2025-2026"
 
-
 class CourseEnum(str, enum.Enum):
     management = "Management"
     btech = "B.Tech"
     bachelors = "Bachelors Degree"
-
 
 class StreamEnum(str, enum.Enum):
     mba = "MBA"
@@ -26,7 +24,6 @@ class StreamEnum(str, enum.Enum):
     etc = "ETC"
     cs = "CS"
     eec = "EEC"
-
 
 class ClassEnum(str, enum.Enum):
     sem_1 = "1st Semester"
@@ -38,18 +35,15 @@ class ClassEnum(str, enum.Enum):
     sem_7 = "7th Semester"
     sem_8 = "8th Semester"
 
-
 class SectionEnum(str, enum.Enum):
     a = "A"
     b = "B"
     c = "C"
 
-
 class GenderEnum(str, enum.Enum):
     male = "Male"
     female = "Female"
     other = "Other"
-
 
 class CasteEnum(str, enum.Enum):
     general = "General"
@@ -58,14 +52,12 @@ class CasteEnum(str, enum.Enum):
     st = "ST"
     other = "Other"
 
-
 class ReligionEnum(str, enum.Enum):
     hindu = "Hindu"
     muslim = "Muslim"
     christian = "Christian"
     sikh = "Sikh"
     other = "Other"
-
 
 class BloodGroupEnum(str, enum.Enum):
     a_positive = "A+"
@@ -76,7 +68,6 @@ class BloodGroupEnum(str, enum.Enum):
     ab_negative = "AB-"
     o_positive = "O+"
     o_negative = "O-"
-
 
 class Student(Base):
     __tablename__ = "students"
@@ -149,7 +140,6 @@ class Scholarship(Base):
 
 ###################### parents  #######################
 
-
 class Parent(Base):
     __tablename__ = "parents"
 
@@ -164,14 +154,12 @@ class Parent(Base):
     father_name = Column(String)
     father_qualifications = Column(String)
     father_occupation = Column(String)
-    father_aadhar_no = Column(String)
-    
+    father_aadhar_no = Column(String) 
     contact_no = Column(String)
 
     students = relationship("Student", back_populates="parent")
 
 ###################### club_members  #######################
-
 
 class ClubMembership(Base):
     __tablename__ = "club_memberships"

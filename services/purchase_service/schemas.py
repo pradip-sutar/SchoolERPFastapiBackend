@@ -33,7 +33,6 @@ class PurchaseOrderOut(PurchaseOrderBase):
 
 ############################## assets ###############################
 
-
 class AssetBase(BaseModel):
     name: str
     category: str

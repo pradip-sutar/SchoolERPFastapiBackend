@@ -4,6 +4,7 @@ from db.database import Base
 
 
 #################### Add Route  #########################
+
 class AddRoute(Base):
     __tablename__ = "add_routes"
 
@@ -26,6 +27,7 @@ class AddStopage(Base):
 
     route = relationship("AddRoute", foreign_keys=[route_id])
     bus = relationship("AddRoute", foreign_keys=[bus_id])
+    
 ####################### prise per stopage ###########################
 
 class AddPricePerStopage(Base):

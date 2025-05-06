@@ -1,101 +1,81 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from . import crud, schemas
+from . import schemas,service
 from db.database import get_db  # adjust if different
 
 #################### Add Route  #########################
 
 router = APIRouter(tags=["Transport"])
 
-@router.post("/route/", response_model=schemas.AddRouteOut)
-def create(route: schemas.AddRouteCreate, db: Session = Depends(get_db)):
-    return crud.create_route(db, route)
-
-@router.get("/route/{route_id}", response_model=schemas.AddRouteOut)
-def get(route_id: int, db: Session = Depends(get_db)):
-    route = crud.get_route(db, route_id)
-    if not route:
-        raise HTTPException(status_code=404, detail="Route not found")
-    return route
+def get_service(db: Session = Depends(get_db)) -> service.AddRouteService:
+    return service.AddRouteService(db)
 
 @router.get("/route/", response_model=list[schemas.AddRouteOut])
-def get_all(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_routes(db, skip, limit)
+def list_routes(service: service.AddRouteService = Depends(get_service)):
+    return service.get_all()
+
+@router.get("/route/{route_id}", response_model=schemas.AddRouteOut)
+def get_route(route_id: int, service: service.AddRouteService = Depends(get_service)):
+    return service.get_one(route_id)
+
+@router.post("/route/", response_model=schemas.AddRouteOut, status_code=status.HTTP_201_CREATED)
+def create_route(route: schemas.AddRouteCreate, service: service.AddRouteService = Depends(get_service)):
+    return service.create(route)
 
 @router.put("/route/{route_id}", response_model=schemas.AddRouteOut)
-def update(route_id: int, route: schemas.AddRouteUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_route(db, route_id, route)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Route not found")
-    return updated
+def update_route(route_id: int, route: schemas.AddRouteUpdate, service: service.AddRouteService = Depends(get_service)):
+    return service.update(route_id, route)
 
-@router.delete("/route/{route_id}", response_model=schemas.AddRouteOut)
-def delete(route_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_route(db, route_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Route not found")
-    return deleted
+@router.delete("/route/{route_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_route(route_id: int, service: service.AddRouteService = Depends(get_service)):
+    service.delete(route_id)
 
 ######################## add_stop #########################
 
+def get_service(db: Session = Depends(get_db)) -> service.AddStopageService:
+    return service.AddStopageService(db)
 
-@router.post("/", response_model=schemas.AddStopageOut)
-def create_stopage(stopage: schemas.AddStopageCreate, db: Session = Depends(get_db)):
-    return crud.create_stopage(db, stopage)
+@router.get("/bus-stop/", response_model=list[schemas.AddStopageOut])
+def list_stopages(service: service.AddStopageService = Depends(get_service)):
+    return service.get_all()
 
-@router.get("/{stopage_id}", response_model=schemas.AddStopageOut)
-def read_stopage(stopage_id: int, db: Session = Depends(get_db)):
-    stopage = crud.get_stopage(db, stopage_id)
-    if not stopage:
-        raise HTTPException(status_code=404, detail="Stopage not found")
-    return stopage
+@router.get("/bus-stop/{stopage_id}", response_model=schemas.AddStopageOut)
+def get_stopage(stopage_id: int, service: service.AddStopageService = Depends(get_service)):
+    return service.get_one(stopage_id)
 
-@router.get("/", response_model=list[schemas.AddStopageOut])
-def read_all_stopages(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_stopages(db, skip, limit)
+@router.post("/bus-stop/", response_model=schemas.AddStopageOut, status_code=status.HTTP_201_CREATED)
+def create_stopage(stopage: schemas.AddStopageCreate, service: service.AddStopageService = Depends(get_service)):
+    return service.create(stopage)
 
-@router.put("/{stopage_id}", response_model=schemas.AddStopageOut)
-def update_stopage(stopage_id: int, stopage: schemas.AddStopageUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_stopage(db, stopage_id, stopage)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Stopage not found")
-    return updated
+@router.put("/bus-stop/{stopage_id}", response_model=schemas.AddStopageOut)
+def update_stopage(stopage_id: int, stopage: schemas.AddStopageUpdate, service: service.AddStopageService = Depends(get_service)):
+    return service.update(stopage_id, stopage)
 
-@router.delete("/{stopage_id}", response_model=schemas.AddStopageOut)
-def delete_stopage(stopage_id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_stopage(db, stopage_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Stopage not found")
-    return deleted
+@router.delete("/bus-stop/{stopage_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_stopage(stopage_id: int, service: service.AddStopageService = Depends(get_service)):
+    service.delete(stopage_id)
 
 ########################## add_price_per_stopage #########################
 
+def get_service(db: Session = Depends(get_db)) -> service.AddPricePerStopageService:
+    return service.AddPricePerStopageService(db)
 
-@router.post("/prise_per_stopage/", response_model=schemas.AddPricePerStopageOut)
-def create_price(data: schemas.AddPricePerStopageCreate, db: Session = Depends(get_db)):
-    return crud.create_price_per_stopage(db, data)
+@router.get("/prise-per-stop/", response_model=list[schemas.AddPricePerStopageOut])
+def list_all(service: service.AddPricePerStopageService = Depends(get_service)):
+    return service.get_all()
 
-@router.get("/prise_per_stopage/{id}", response_model=schemas.AddPricePerStopageOut)
-def read_price(id: int, db: Session = Depends(get_db)):
-    price = crud.get_price_per_stopage(db, id)
-    if not price:
-        raise HTTPException(status_code=404, detail="Price entry not found")
-    return price
+@router.get("/prise-per-stop/{id}", response_model=schemas.AddPricePerStopageOut)
+def get_one(id: int, service: service.AddPricePerStopageService = Depends(get_service)):
+    return service.get_one(id)
 
-@router.get("/prise_per_stopage/", response_model=list[schemas.AddPricePerStopageOut])
-def read_all_prices(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    return crud.get_all_price_per_stopages(db, skip, limit)
+@router.post("/prise-per-stop/", response_model=schemas.AddPricePerStopageOut, status_code=status.HTTP_201_CREATED)
+def create(data: schemas.AddPricePerStopageCreate, service: service.AddPricePerStopageService = Depends(get_service)):
+    return service.create(data)
 
-@router.put("/prise_per_stopage/{id}", response_model=schemas.AddPricePerStopageOut)
-def update_price(id: int, data: schemas.AddPricePerStopageUpdate, db: Session = Depends(get_db)):
-    updated = crud.update_price_per_stopage(db, id, data)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Price entry not found")
-    return updated
+@router.put("/prise-per-stop/{id}", response_model=schemas.AddPricePerStopageOut)
+def update(id: int, data: schemas.AddPricePerStopageUpdate, service: service.AddPricePerStopageService = Depends(get_service)):
+    return service.update(id, data)
 
-@router.delete("/prise_per_stopage/{id}", response_model=schemas.AddPricePerStopageOut)
-def delete_price(id: int, db: Session = Depends(get_db)):
-    deleted = crud.delete_price_per_stopage(db, id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Price entry not found")
-    return deleted
+@router.delete("/prise-per-stop/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(id: int, service: service.AddPricePerStopageService = Depends(get_service)):
+    service.delete(id)
