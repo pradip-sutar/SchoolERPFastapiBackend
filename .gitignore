@@ -3,3 +3,5 @@ venv
 .env
 reqiorements.txt
 sqlite.db
+schooldata.db
+school.db

@@ -20,7 +20,7 @@ class FeeTypeResponse(FeeTypeBase):
     updated_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ############################### fee_collections ###############################
 
@@ -50,7 +50,7 @@ class FeeCollectionResponse(FeeCollectionBase):
     updated_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ############################### fund_expenditure ###############################
 
@@ -78,7 +78,7 @@ class FundExpenditureResponse(FundExpenditureBase):
     updated_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ################################ fund_transaction ###############################
 
@@ -103,7 +103,7 @@ class FundTransactionResponse(FundTransactionBase):
     updated_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ################################ staff_salary ###############################
 
@@ -131,4 +131,4 @@ class StaffSalaryOut(StaffSalaryBase):
     updated_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
