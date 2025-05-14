@@ -1,0 +1,8 @@
+{
+    "student_id": 2,
+    "total_days": 5,
+    "present_days": 2,
+    "absent_days": 1,
+    "leave_days": 1,
+    "late_days": 1
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>School Announcement Board</title>
+</head>
+<body>
+    <h1>📢 Announcements</h1>
+    <ul id="messages"></ul>
+    <input type="text" id="messageText" placeholder="Type message..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8000/ws/announcement");
+
+        ws.onmessage = function(event) {
+            const messages = document.getElementById("messages");
+            const msg = document.createElement("li");
+            msg.innerText = event.data;
+            messages.appendChild(msg);
+        };
+
+        function sendMessage() {
+            const input = document.getElementById("messageText");
+            ws.send(input.value);
+            input.value = '';
+        }
+    </script>
+</body>
+</html>

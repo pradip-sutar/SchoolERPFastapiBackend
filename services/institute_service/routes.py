@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends ,HTTPException,status
 from sqlalchemy.orm import Session
 from db.database import get_db
-from . import schemas,service,crud
+from . import schemas,service
 router = APIRouter(tags=["Institute"])
 
 ################################# institute_staff ###############################

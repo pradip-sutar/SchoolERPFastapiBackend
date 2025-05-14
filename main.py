@@ -20,13 +20,25 @@ from services.auth_service.routes import router as auth_router
 import multiprocessing
 import uvicorn
 from services.auth_service import models as auth_models 
-# from db.database import init_db
+from websocket.ws_routes import router as websocket_router
+from db.database import init_db
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 
 app = FastAPI(title="School ERP FastAPI Backend")
-# init_db()
-Base.metadata.create_all(bind=engine)
+init_db()
+# Base.metadata.create_all(bind=engine)
 
+
+# CORS for frontend access
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Adjust in production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # ✅ Include routers
 app.include_router(master_router, prefix="/api/v1/master", tags=["Master"])
@@ -44,7 +56,16 @@ app.include_router(certificate_router,prefix="/api/v2/certificate", tags=["Certi
 app.include_router(report_router,prefix="/api/v2/report", tags=["Attendance-Reports"])
 app.include_router(fee_router,prefix="/api/v2/fee", tags=["Fee-Types"])
 app.include_router(auth_router, prefix="/api/v2/auth", tags=["Authentication"])
+app.include_router(websocket_router)
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()  # For Windows support
     uvicorn.run(app, host="0.0.0.0", port=8000)
+
+# Optional route to serve HTML
+
+
+@app.get("/")
+async def homepage():
+    with open("templates/index.html") as f:
+        return HTMLResponse(content=f.read())
