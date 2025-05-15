@@ -10,22 +10,30 @@ from services.attendance_leave_service.models import StudentAttendance # this to
 
 report_service = ReportService()
 
-# Get unique student IDs from the attendance table
 def get_all_student_ids_with_attendance(db: Session):
     return db.query(StudentAttendance.student_id).distinct().all()
 
 def scheduled_attendance_report():
     print("⏰ Running scheduled attendance report...")
     db: Session = SessionLocal()
- 
     try:
-        request = StudentAttendanceReportRequest(
-            student_id=1,
-            start_date=date.today() - timedelta(days=7),
-            end_date=date.today()
-        )
+        student_ids = get_all_student_ids_with_attendance(db)
+        if not student_ids:
+            print("❌ No students with attendance records found.")
+            return
+        start_date = date.today() - timedelta(days=7)
+        end_date = date.today()
 
-        report_service.generate_and_save_report(db, request)
+        for sid_tuple in student_ids:
+            student_id = sid_tuple[0]  # tuple (student_id,)
+            request = StudentAttendanceReportRequest(
+                student_id=student_id,
+                start_date=start_date,
+                end_date=end_date
+            )
+            print(f"📊 Generating report for student ID: {student_id}")
+            report_service.generate_and_save_report(db, request)
+
     except Exception as e:
         print(f"❌ Error in scheduled job: {e}")
     finally:
