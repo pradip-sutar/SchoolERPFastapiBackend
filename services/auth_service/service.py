@@ -7,7 +7,6 @@ from utils.email_utils import send_email
 
 from core.security import create_password_reset_token, verify_password_reset_token, get_password_hash
 
-
 def register(user: schemas.UserCreate, db: Session):
     existing_user = repository.get_user_by_email(db, user.email)
     if existing_user:

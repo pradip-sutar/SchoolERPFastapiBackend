@@ -17,19 +17,15 @@ from services.certificate_service.routes import router as certificate_router
 from services.report_service.routes import router as report_router
 from services.fee_service.routes import router as fee_router
 from services.auth_service.routes import router as auth_router
-import multiprocessing
-import uvicorn
 from services.auth_service import models as auth_models 
 from websocket.ws_routes import router as websocket_router
 from db.database import init_db
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-
+from services.report_service.attendance_scheduler import start_scheduler
 
 app = FastAPI(title="School ERP FastAPI Backend")
 init_db()
-# Base.metadata.create_all(bind=engine)
-
 
 # CORS for frontend access
 app.add_middleware(
@@ -58,14 +54,14 @@ app.include_router(fee_router,prefix="/api/v2/fee", tags=["Fee-Types"])
 app.include_router(auth_router, prefix="/api/v2/auth", tags=["Authentication"])
 app.include_router(websocket_router)
 
-if __name__ == "__main__":
-    multiprocessing.freeze_support()  # For Windows support
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-
-# Optional route to serve HTML
-
+# Optional route to serve HTML for web-sockets
 
 @app.get("/")
 async def homepage():
     with open("templates/index.html") as f:
         return HTMLResponse(content=f.read())
+
+# task scheduler
+@app.on_event("startup")
+def on_startup():
+    start_scheduler()
